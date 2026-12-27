@@ -1,0 +1,12 @@
+node_modules
+secrets
+backups
+anchors
+web/dist
+test/shots
+.env
+educrm-release.tgz
+test/aws/.secrets*
+*.pem
+*.p12
+*.key

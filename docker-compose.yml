@@ -1,0 +1,114 @@
+# One command: docker compose up --build
+name: educrm
+
+services:
+  # Runs once: makes keys, passwords and device certificates in ./secrets.
+  setup:
+    image: educrm-app
+    build: .
+    command: ["node", "setup/setup.mjs"]
+    environment:
+      SERVER_NAMES: ${SERVER_NAMES:-localhost}
+    volumes: ["./secrets:/secrets"]
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: educrm_owner
+      POSTGRES_DB: educrm
+      POSTGRES_PASSWORD_FILE: /run/owner/db_owner
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./secrets/owner:/run/owner:ro
+    depends_on: { setup: { condition: service_completed_successfully } }
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U educrm_owner -d educrm"]
+      interval: 2s
+      retries: 40
+    restart: unless-stopped
+
+  # Runs once: the only service that holds the database owner password.
+  migrate:
+    image: educrm-app
+    command: ["node", "server/migrate.ts"]
+    environment: { SAMPLE_DATA: "${SAMPLE_DATA:-true}" }
+    volumes: ["./secrets/owner:/run/owner:ro", "./secrets/app:/run/app:ro"]
+    depends_on: { db: { condition: service_healthy } }
+
+  app:
+    image: educrm-app
+    # Nothing in the app needs special rights inside its container.
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      DEMO_MODE: ${DEMO_MODE:-true}
+      OFFICE_NETWORKS: ${OFFICE_NETWORKS:-127.0.0.1/32,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}
+      PUBLIC_URL: ${PUBLIC_URL:-https://localhost:8444}
+      WHATSAPP_TOKEN: ${WHATSAPP_TOKEN:-}
+      WHATSAPP_PHONE_ID: ${WHATSAPP_PHONE_ID:-}
+      WHATSAPP_APP_SECRET: ${WHATSAPP_APP_SECRET:-}
+      WHATSAPP_VERIFY_TOKEN: ${WHATSAPP_VERIFY_TOKEN:-}
+      WHATSAPP_TEMPLATE: ${WHATSAPP_TEMPLATE:-}
+      WHATSAPP_TEMPLATE_LANG: ${WHATSAPP_TEMPLATE_LANG:-en}
+      WHATSAPP_API: ${WHATSAPP_API:-}
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+      META_PAGE_TOKEN: ${META_PAGE_TOKEN:-}
+      META_PAGE_ID: ${META_PAGE_ID:-}
+      META_APP_SECRET: ${META_APP_SECRET:-}
+      META_VERIFY_TOKEN: ${META_VERIFY_TOKEN:-}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-}
+      AI_DAILY_LIMIT: ${AI_DAILY_LIMIT:-}
+      AI_API: ${AI_API:-}
+      NVIDIA_API_KEY: ${NVIDIA_API_KEY:-}
+      NVIDIA_MODEL: ${NVIDIA_MODEL:-}
+      NVIDIA_API: ${NVIDIA_API:-}
+      TWILIO_SID: ${TWILIO_SID:-}
+      TWILIO_TOKEN: ${TWILIO_TOKEN:-}
+      TWILIO_NUMBER: ${TWILIO_NUMBER:-}
+      TWILIO_API: ${TWILIO_API:-}
+      STUN_URL: ${STUN_URL:-}
+      TURN_URL: ${TURN_URL:-}
+      TURN_USER: ${TURN_USER:-}
+      TURN_PASSWORD: ${TURN_PASSWORD:-}
+      MAIL_USER: ${MAIL_USER:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      MAIL_FOLDER: ${MAIL_FOLDER:-INBOX}
+      MAIL_SMTP_HOST: ${MAIL_SMTP_HOST:-smtp.gmail.com}
+      MAIL_SMTP_PORT: ${MAIL_SMTP_PORT:-465}
+      MAIL_IMAP_HOST: ${MAIL_IMAP_HOST:-imap.gmail.com}
+      MAIL_IMAP_PORT: ${MAIL_IMAP_PORT:-993}
+    volumes: ["./secrets/app:/run/app:ro", "./anchors:/anchors"]
+    ports: ["127.0.0.1:2525:2525"]   # inbound email (SMTP)
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    ports: ["8443:8443", "8444:8444"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "./secrets/tls:/tls:ro"]
+    depends_on: [app]
+    restart: unless-stopped
+
+  # Only with: docker compose --profile online up -d
+  # Gives the student pages and the WhatsApp webhook a public web address. Staff pages are never on it.
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: [online]
+    command: ["tunnel", "--no-autoupdate", "--url", "http://caddy:8445"]
+    depends_on: [caddy]
+    restart: unless-stopped
+
+  # Encrypted copies in ./backups. Each one is restored into a scratch database to prove it works.
+  backup:
+    image: educrm-app
+    command: ["node", "server/backup.ts"]
+    volumes: ["./backups:/backups", "./secrets/owner:/run/owner:ro"]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    restart: unless-stopped
+
+volumes:
+  pgdata:

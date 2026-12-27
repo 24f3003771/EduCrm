@@ -1,0 +1,62 @@
+{
+	auto_https off
+	admin off
+}
+
+# Staff app. A certificate is checked if one is sent. The app refuses and LOGS
+# everyone without a registered one, so the refusal can be shown and audited.
+:8443 {
+	tls /tls/server.crt /tls/server.key {
+		client_auth {
+			mode verify_if_given
+			trust_pool file /tls/device-ca.crt
+		}
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		Permissions-Policy "camera=(self), microphone=(self), display-capture=(), geolocation=()"
+		Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+		-Server
+	}
+	reverse_proxy app:3000 {
+		# These replace anything the browser tries to send under the same names.
+		header_up X-Device-Fingerprint "{http.request.tls.client.fingerprint}"
+		header_up X-Client-Ip "{http.request.remote.host}"
+		flush_interval -1
+	}
+}
+
+# Students and providers. A separate listener that never returns staff data.
+:8444 {
+	tls /tls/server.crt /tls/server.key
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+		-Server
+	}
+	reverse_proxy app:3001 {
+		header_up X-Client-Ip "{http.request.remote.host}"
+	}
+}
+
+# The same student pages for the internet tunnel, without the demo phone. This port is not
+# published on the PC: only the tunnel container can reach it, so its visitor address is trusted.
+:8445 {
+	@demo path /p/demo /p/demo/* /demo-phone /demo-phone/*
+	respond @demo 404
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+		-Server
+	}
+	reverse_proxy app:3001 {
+		header_up X-Client-Ip "{http.request.header.Cf-Connecting-Ip}"
+	}
+}

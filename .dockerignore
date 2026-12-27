@@ -1,0 +1,11 @@
+node_modules
+secrets
+backups
+anchors
+web/dist
+test/shots
+docs
+.git
+.env
+aws
+*.tgz
