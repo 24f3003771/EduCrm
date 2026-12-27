@@ -65,32 +65,30 @@ sudo bash aws/lightsail.sh
 
 Paanch sawaal aayenge: staff address, student address, email, office address (`/32` ke saath), aur sample students `yes` ya `no`. Domain galat jagah ja raha ho toh script wahin ruk kar batati hai. Install mein 5 se 15 minute lagte hain.
 
-## 6. Office PCs ko andar lana
+## 6. Office PC ko andar lana
 
-1. SSH window mein:
-
-```bash
-sudo educrm handout
-```
-
-2. PC ke PowerShell mein. `KEY.pem` ki jagah download ki hui key ka naam aur `STATIC-IP` ki jagah server ka address likho. Key kisi ko mat bhejo:
+1. Lightsail mein **Account > SSH keys** kholo aur Mumbai ki **default key download** karo. Use Downloads folder mein hi rehne do. Kisi ko mat bhejna.
+2. PC ke PowerShell mein, project folder ke andar:
 
 ```powershell
-scp -i "$HOME\Downloads\KEY.pem" ubuntu@STATIC-IP:educrm-devices.tar .
+powershell -ExecutionPolicy Bypass -File .\setup\live-pc.ps1
 ```
 
-3. Har PC par **uski apni** `.p12` file double-click karo. Is PC par purana certificate laga ho toh pehle use hatao, kyunki naam same dikhta hai.
-4. Passwords server par dekho:
+Yeh server par naya version lagata hai, is internet ko office address mein jodne ko poochta hai, aur Desk 2, 3 aur 4 ke certificate is PC par lagata hai. Localhost wale certificate hat jate hain, kyunki naam same hote hain. Wapas lane ho toh wahi command `-Back` ke saath.
 
-```bash
-sudo cat /data/educrm/secrets/demo-logins.txt
+3. Chrome poora band karke kholo, staff address par jao aur **Desk 4 PC** chuno. Password copy ho chuka hai, bas paste karo.
+
+### Live CRM mein demo students
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\setup\live-pc.ps1 -Demo
 ```
 
-5. Kaam hone ke baad `educrm-devices.tar` server aur PC dono se mita do:
+**Yeh live CRM ke saare students aur logins hata kar** 480 nakli students daalta hai. Pehle backup banta hai aur `yes` likhna padta hai. Priya, Sameer, Neha aur Vikram se sign in hota hai. Demo ke baad server par `sudo educrm empty` chalao, tab asli kaam ke liye khali CRM milta hai.
 
-```bash
-rm educrm-devices.tar
-```
+### Baaki office PCs
+
+Server par `sudo educrm handout` chalao, `educrm-devices.tar` ko `scp` se le aao, aur har PC par **uski apni** `.p12` file double-click karo. Passwords server par `/data/educrm/secrets/demo-logins.txt` mein hain. Kaam ke baad tar file dono jagah se mita do.
 
 ## Roz ke kaam
 
@@ -105,6 +103,7 @@ SSH window mein:
 | Naya PC | `sudo educrm device "Desk 8 PC"`, phir `handout`, phir CRM mein **Allow** |
 | Gmail ya WhatsApp ki key | `sudo educrm set MAIL_PASSWORD` |
 | Exotel se calling | `sudo educrm set EXOTEL_SID`, phir `EXOTEL_KEY`, `EXOTEL_TOKEN`, `EXOTEL_NUMBER` aur `EXOTEL_REGION` (`mumbai` ya `singapore`) ke liye bhi wahi. Steps [CONNECT.md](CONNECT.md) ke hisse 4 mein |
+| Demo students daalna, ya sab khali karna | `sudo educrm demo` ya `sudo educrm empty`. Dono purane students hata dete hain, backup ke baad |
 | Naya version | `cd ~/EduCrm`, `git pull`, phir `sudo bash aws/lightsail.sh` |
 
 Office ka address badle toh Lightsail firewall mein SSH wala rule bhi badlo.

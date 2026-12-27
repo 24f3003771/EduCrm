@@ -322,7 +322,7 @@ Live server ka doosra, bada tareeka [AWS.md](AWS.md) mein hai. Windows ke Docker
 - Chrome mein chaar profiles banao: ek bina certificate, Priya (Desk 4), Kavya (Desk 7), Neha (Desk 2).
 - [DEMO.md](DEMO.md) ki teen minute ki script do baar bolo aur ek recording rakho.
 
-**Ek ghanta pehle**
+**Ek ghanta pehle** (kadam 2 is PC wali copy ke liye hai)
 
 1. Laptop charger par, sleep band, notifications band.
 2. Sample data taaza karo, taaki "3 minutes ago" sahi dikhe. Yeh **sab kuch mita kar** naya sample data daalta hai, toh pehle backup lo. Command section 11 ke step 3 wali hai, par `.env` ki do lines **mat** daalna. Phir `docker compose up -d`.
@@ -331,7 +331,15 @@ Live server ka doosra, bada tareeka [AWS.md](AWS.md) mein hai. Windows ke Docker
 
 **Demo ke waqt**
 
-- Demo **is PC wali copy** se dikhao. Live wali khali hai.
+- Demo **live site** se dikhao. Ek ghanta pehle yeh chalao. Isse live CRM mein taaza nakli students aate hain aur yeh PC live site ke liye tayyar hota hai. Live ke purane students hat jate hain, backup ke baad:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\setup\live-pc.ps1 -Demo
+```
+
+- **No access dikhana:** Incognito window, certificate ke popup par **Cancel**, phir sahi password. Phone par bhi yahi hota hai.
+- **Access dikhana:** normal window, **Desk 4 PC** chuno, wahi email aur password.
+- Live site na chale toh `live-pc.ps1 -Back` chala kar is PC wali copy dikhao.
 - Exotel se asli call dikhani ho toh ek din pehle do verified phones se ek baar chala kar dekho. Na chale toh haath se call wala tareeka dikhao.
 - Screen share karte samay `.env` aur `secrets` folder mat kholna.
 - Kavya ka account decoy step se pehle mat kholna. Woh nakli record kholte hi pause ho jata hai, yahi dikhana hai.

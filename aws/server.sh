@@ -93,6 +93,14 @@ case "${1:-}" in
     [ -f "$D/backups/$f" ] || [ -z "$LOCAL" ] || die "No such backup."
     [ -f "$D/backups/$f" ] || aws s3 cp "s3://$BACKUPS/backups/$f" "$D/backups/$f" --only-show-errors
     dc stop app; dc exec -T backup node server/backup.ts restore "$f"; dc up -d; healthy; echo "Back to $f" ;;
+  demo|empty) # demo: sample students. empty: nobody, for real work. Both replace what is there now, after a backup.
+    n=$(dc exec -T db psql -U educrm_owner educrm -Atc 'select count(*) from leads where not is_sample' < /dev/null | tr -dc 0-9) || die "The database does not answer. Nothing changed."
+    echo "This removes every student and login in the live CRM ($n of the students are not samples). A backup is made first."
+    read -rp "Type yes to go on: " v; [ "${v%$'\r'}" = yes ] || die "Nothing changed."
+    dc exec -T backup node server/backup.ts now < /dev/null || die "The backup failed. Nothing changed."
+    s=true; [ "$1" = demo ] || s=false; put SAMPLE_DATA $s; put DEMO_MODE $s
+    dc stop app; dc run --rm -T migrate node server/migrate.ts --reset < /dev/null; dc up -d; healthy || die "EduCRM did not start. Look at: docker compose logs"; save_keys
+    if [ "$1" = demo ]; then echo "Sample students are in. Sign in as priya, sameer, neha or vikram @educrm.test."; else echo "The CRM is empty. Sign in as admin@educrm.test."; fi ;;
   status) dc ps --format 'table {{.Service}}\t{{.Status}}'; answers && echo "EduCRM answers." || echo "EduCRM does NOT answer."; df -h "$D" | tail -1; ls -t "$D/backups" | head -3 ;;
-  *) echo "educrm status | backup | restore [file] | device NAME [hours] | handout | office ADDRESS | set NAME" ;;
+  *) echo "educrm status | backup | restore [file] | device NAME [hours] | handout | office ADDRESS | set NAME | demo | empty" ;;
 esac
