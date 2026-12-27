@@ -76,7 +76,7 @@ powershell -ExecutionPolicy Bypass -File .\setup\live-pc.ps1
 
 Yeh server par naya version lagata hai, is internet ko office address mein jodne ko poochta hai, aur Desk 2, 3 aur 4 ke certificate is PC par lagata hai. Localhost wale certificate hat jate hain, kyunki naam same hote hain. Wapas lane ho toh wahi command `-Back` ke saath.
 
-3. Chrome poora band karke kholo, staff address par jao aur **Desk 4 PC** chuno. Password copy ho chuka hai, bas paste karo.
+3. Chrome poora band karke kholo, staff address par jao aur **Desk 4 PC** chuno. Password copy ho chuka hai, bas paste karo. Dobara copy karna ho toh wahi command `-Password` ke saath. Popup na aaye toh `chrome://restart` chalao.
 
 ### Live CRM mein demo students
 

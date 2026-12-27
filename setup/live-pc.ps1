@@ -2,8 +2,9 @@
 # Before: download the server's default key in Lightsail (Account > SSH keys) and leave it in Downloads.
 #   & .\setup\live-pc.ps1          installs the live device certificates on this PC
 #   & .\setup\live-pc.ps1 -Demo    also fills the live CRM with fresh sample students
+#   & .\setup\live-pc.ps1 -Password   only copies the live sign-in password again
 #   & .\setup\live-pc.ps1 -Back    this PC opens the localhost copy again
-param([string]$Server = '13.204.7.198', [switch]$Demo, [switch]$Back, [string]$Key, [string]$User = 'ubuntu', [int]$Port = 22, [string]$Store = 'Cert:\CurrentUser\My', [switch]$SkipUpdate, [string]$KnownHosts, [switch]$Yes) # from -Key on: for the test
+param([string]$Server = '13.204.7.198', [switch]$Demo, [switch]$Back, [switch]$Password, [string]$Key, [string]$User = 'ubuntu', [int]$Port = 22, [string]$Store = 'Cert:\CurrentUser\My', [switch]$SkipUpdate, [string]$KnownHosts, [switch]$Yes) # from -Key on: for the test
 $ErrorActionPreference = 'Stop'
 $local = Join-Path (Split-Path $PSScriptRoot) 'secrets\devices'
 function Get-Thumb($file) { (New-Object System.Security.Cryptography.X509Certificates.X509Certificate2 $file).Thumbprint }
@@ -26,6 +27,9 @@ if (-not $Key) {
 $ssh, $scp = 'ssh', 'scp' | ForEach-Object { $w = "$env:SystemRoot\System32\OpenSSH\$_.exe"; if (Test-Path $w) { $w } else { $_ } }
 $opt = @('-i', $Key, '-o', 'IdentitiesOnly=yes', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=accept-new', '-o', 'ConnectTimeout=15'); if ($KnownHosts) { $opt += @('-o', "UserKnownHostsFile=$KnownHosts") }
 function Invoke-Live([string]$command, [string]$problem) { $out = & $ssh -n @opt -p $Port "$User@$Server" $command; if ($LASTEXITCODE) { Write-Host $problem -ForegroundColor Yellow; exit 1 }; $out }
+
+function Copy-Password { Set-Clipboard ([string](Invoke-Live 'sudo cat /data/educrm/secrets/app/demo_password' 'The sign-in password could not be read.')).Trim() }
+if ($Password) { Copy-Password; Write-Host 'The live sign-in password is copied. Press Ctrl+V in the password box before you copy anything else.' -ForegroundColor Green; return }
 
 Write-Host '1. Opening the server'
 $from = (Invoke-Live 'echo $SSH_CLIENT' 'The server did not let this PC in. Check that the key is the one for Mumbai, and that the Lightsail firewall allows SSH from here.').Split(' ')[0]
@@ -51,7 +55,7 @@ try {
   Remove-Ours ($localThumbs | Where-Object { $_ -notin $new }); Set-Content $list $new
 } finally { Remove-Item $dir -Recurse -Force }
 if ($test) { exit 0 }
-Set-Clipboard ([string](Invoke-Live 'sudo cat /data/educrm/secrets/app/demo_password' 'The sign-in password could not be read.')).Trim()
+Copy-Password
 Write-Host ''
 Write-Host 'Done. Close Chrome fully, then open the staff address and choose Desk 4 PC.' -ForegroundColor Green
 Write-Host 'The first sign-in password is copied. Press Ctrl+V in the password box.'
