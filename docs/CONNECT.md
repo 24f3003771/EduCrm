@@ -71,11 +71,13 @@ If Meta gives you a second number, `WHATSAPP_PHONE_ID` must be the ID of the num
 
 You can write freely only within 24 hours of the student's last WhatsApp message. Otherwise Meta allows only a template it has approved. Without one, EduCRM explains this to the counsellor, and private links go by email instead.
 
-To write first, create a template in WhatsApp Manager with two blanks and put its name in `WHATSAPP_TEMPLATE`:
+To write first, you need one approved message. On the server, `sudo educrm template` sends it to Meta, waits for the answer and switches it on. If Meta needs longer, up to 24 hours, run it again. On a PC, create it in WhatsApp Manager and put its name in `WHATSAPP_TEMPLATE`:
 
-> Hello {{1}}, this is the admissions office about your inquiry. {{2}} Reply STOP to stop messages.
+> Hello {{1}}, this is the admissions office about the inquiry you sent us. {{2}} You can reply to this message and a counsellor will answer you here. Reply STOP to stop messages.
 
-The first blank is the student's first name. The second is the counsellor's message. Meta decides whether to approve it, and charges for template messages.
+The first blank is the student's first name. The second is the counsellor's message. Meta decides whether to approve it, and charges for template messages. Use it only for the student's own inquiry, not for offers: Meta approves it as a service message.
+
+Once it is on, every new student gets the thank-you message on WhatsApp at once, and the counsellor can write first. The student's reply opens 24 hours of free writing.
 
 ## 4. Calls and SMS
 

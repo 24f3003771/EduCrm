@@ -61,7 +61,7 @@ export async function deliver(channel: 'whatsapp' | 'sms' | 'email', to: string,
     // Meta allows free text only within 24 hours of the student's last message. After that it must be an approved template.
     if (!canChat && !env.WHATSAPP_TEMPLATE) throw fail(`${first} has not written on WhatsApp in the last 24 hours, so Meta does not allow this message. Send an email, or ask them to write first.`, 409)
     const content = canChat ? { type: 'text', text: { body: text } } : { type: 'template', template: { name: env.WHATSAPP_TEMPLATE, language: { code: env.WHATSAPP_TEMPLATE_LANG || 'en' },
-      components: [{ type: 'body', parameters: [first, text.replace(/\s+/g, ' ').slice(0, 900)].map(t => ({ type: 'text', text: t })) }] } }
+      components: [{ type: 'body', parameters: [first, text.replace(/\s+/g, ' ').slice(0, 750)].map(t => ({ type: 'text', text: t })) }] } }
     const r = await fetch(`${META}/messages`, {
       method: 'POST', signal: AbortSignal.timeout(10e3), headers: { authorization: `Bearer ${env.WHATSAPP_TOKEN}`, 'content-type': 'application/json' },
       body: JSON.stringify({ messaging_product: 'whatsapp', recipient_type: 'individual', to: `91${to}`, ...content }) }).catch(() => { throw fail('WhatsApp could not be reached. The message was not confirmed as sent.') })

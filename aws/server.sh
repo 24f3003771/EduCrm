@@ -105,6 +105,19 @@ case "${1:-}" in
     f=$(dirname "$0")/exotel.mjs; [ -f "$f" ] || f="$D/aws/exotel.mjs"
     dc exec -T app node --input-type=module - < "$f" || true
     echo "Last errors from Exotel:"; dc logs --no-log-prefix --since 24h app 2>/dev/null | grep '^Exotel [0-9]' | tail -5 || echo "None since the last start." ;;
+  template) # lets the office write first on WhatsApp: asks Meta for approval, and switches it on once approved
+    val() { grep "^WHATSAPP_$1=" "$D/.env" | cut -d= -f2- || true; }
+    [ -n "$(val TOKEN)" ] || die "Connect WhatsApp first."
+    id=${2:-$(val ACCOUNT_ID)}; [ -n "$id" ] || read -rp "WhatsApp Business Account ID (from API Setup in Meta), then Enter: " id || true
+    id=${id//[^0-9]/}; [ -z "$id" ] || put WHATSAPP_ACCOUNT_ID "$id"
+    f=$(dirname "$0")/template.mjs; [ -f "$f" ] || f="$D/aws/template.mjs"
+    echo "Asking Meta. This can take three minutes."
+    out=$(dc exec -T -e ACCOUNT="$id" app node --input-type=module - < "$f" || true); grep -v '^APPROVED ' <<< "$out" || true
+    read -r _ name lang <<< "$(grep '^APPROVED ' <<< "$out" || true)" || true
+    if [ -n "${name:-}" ]; then
+      if [ "$(val TEMPLATE)" != "$name" ]; then put WHATSAPP_TEMPLATE "$name"; put WHATSAPP_TEMPLATE_LANG "$lang"; dc up -d; healthy; save_keys; fi
+      echo "It is on. The office can now write first on WhatsApp."
+    fi ;;
   whatsapp) # what is filled in and what Meta sent. Shows no key.
     val() { grep "^WHATSAPP_$1=" "$D/.env" | cut -d= -f2- || true; }
     for n in PHONE_ID TOKEN APP_SECRET VERIFY_TOKEN; do v=$(val $n); echo "$n: ${#v} letters"; done
@@ -119,5 +132,5 @@ case "${1:-}" in
     [ "${n:-0}" = 0 ] || echo "Refused today: $n messages with a wrong signature. The App secret was wrong when they came."
     echo "Last from Meta:"; dc logs --no-log-prefix --since 24h app 2>/dev/null | grep '^WhatsApp from Meta' | tail -5 || echo "Nothing has arrived since the last start. Is the app published, and is messages subscribed?" ;;
   status) dc ps --format 'table {{.Service}}\t{{.Status}}'; answers && echo "EduCRM answers." || echo "EduCRM does NOT answer."; df -h "$D" | tail -1; ls -t "$D/backups" | head -3 ;;
-  *) echo "educrm status | backup | restore [file] | device NAME [hours] | handout | office ADDRESS | set NAME | whatsapp [account ID] | exotel | demo | empty" ;;
+  *) echo "educrm status | backup | restore [file] | device NAME [hours] | handout | office ADDRESS | set NAME | whatsapp [account ID] | template [account ID] | exotel | demo | empty" ;;
 esac

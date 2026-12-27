@@ -101,3 +101,14 @@ test('an AI answer is found inside thoughts and code fences, and junk is refused
   const { readJson } = await import('../server/nvidia.ts')
   assert.deepEqual(readJson('<think>{maybe}</think>\n```json\n{"a":"x } y"}\n```'), { a: 'x } y' }); assert.equal(readJson('Sorry, no.'), undefined); assert.equal(readJson('{"a":'), undefined)
 })
+test('the first WhatsApp message is sent for approval once, and only an approved one is switched on', async () => {
+  const { createServer } = await import('node:http'), { spawn } = await import('node:child_process')
+  for (const [start, then, want, posts] of [[null, 'APPROVED', /APPROVED admission_update en/, 1], ['APPROVED', 'APPROVED', /APPROVED admission_update en/, 0], [null, 'REJECTED', /FIX .*REJECTED/, 1], [null, 'PENDING', /still checking/, 1]] as const) {
+    let status: string | null = start, made = 0, body: any
+    const s = createServer((q, r) => { let d = ''; q.on('data', x => (d += x)); q.on('end', () => { if (q.method === 'POST') { made++; body = JSON.parse(d); status = 'PENDING'; return r.end('{"id":"1","status":"PENDING"}') } r.end(JSON.stringify({ data: status ? [{ name: 'admission_update', language: 'en', status }] : [] })); if (status) status = then }) })
+    await new Promise<void>(ok => s.listen(0, '127.0.0.1', ok))
+    const out = await new Promise<string>(ok => { const c = spawn(process.execPath, ['aws/template.mjs'], { env: { ...process.env, WHATSAPP_TOKEN: 'SECRETWORD', ACCOUNT: '123', WAIT: '1', WHATSAPP_API: `http://127.0.0.1:${(s.address() as any).port}` } }); let o = ''; c.stdout.on('data', d => (o += d)); c.on('close', () => ok(o)) }); s.close(); s.closeAllConnections()
+    assert.match(out, want); assert.equal(made, posts); assert.doesNotMatch(out, /SECRETWORD/); if (then !== 'APPROVED') assert.doesNotMatch(out, /^APPROVED/m)
+    if (body) { const t = body.components[0].text; assert.doesNotMatch(t, /^\{\{|\}\}$/); assert.ok(t.length + 20 + 750 <= 1024); assert.equal(body.category, 'UTILITY') }
+  }
+})
