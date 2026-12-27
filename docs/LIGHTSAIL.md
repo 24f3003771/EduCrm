@@ -104,7 +104,7 @@ SSH window mein:
 | Office ka internet badal gaya | `sudo educrm office NAYA-NUMBER/32` |
 | Naya PC | `sudo educrm device "Desk 8 PC"`, phir `handout`, phir CRM mein **Allow** |
 | Gmail ya WhatsApp ki key | `sudo educrm set MAIL_PASSWORD` |
-| Exotel se calling | `sudo educrm set EXOTEL_SID`, phir `EXOTEL_KEY`, `EXOTEL_TOKEN` aur `EXOTEL_NUMBER` ke liye bhi wahi. Steps [CONNECT.md](CONNECT.md) ke hisse 4 mein |
+| Exotel se calling | `sudo educrm set EXOTEL_SID`, phir `EXOTEL_KEY`, `EXOTEL_TOKEN`, `EXOTEL_NUMBER` aur `EXOTEL_REGION` (`mumbai` ya `singapore`) ke liye bhi wahi. Steps [CONNECT.md](CONNECT.md) ke hisse 4 mein |
 | Naya version | `cd ~/EduCrm`, `git pull`, phir `sudo bash aws/lightsail.sh` |
 
 Office ka address badle toh Lightsail firewall mein SSH wala rule bhi badlo.

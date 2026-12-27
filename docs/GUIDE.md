@@ -6,14 +6,16 @@ Yeh guide aapke liye hai: CRM kaise chalu karna hai, kiski ID kaise banani hai, 
 
 EduCRM ke do darwaze hain.
 
-| Address | Kiske liye | Kya chahiye |
-|---|---|---|
-| <https://localhost:8443> | Staff | Registered PC + email + password |
-| <https://localhost:8444> | Student | Kuch nahi, bas link |
+| Internet par | Is PC par | Kiske liye | Kya chahiye |
+|---|---|---|---|
+| <https://crm.mybuildspace.in> | <https://localhost:8443> | Staff | Registered PC + email + password |
+| <https://admissions.mybuildspace.in> | <https://localhost:8444> | Student | Kuch nahi, bas link |
+
+Dono jagah ka data **alag** hai. Internet wali copy asli students ke liye hai aur khali shuru hui hai. PC wali copy mein sample students hain, demo ke liye. Ek jagah ka student ya password doosri jagah nahi dikhta.
 
 Staff ke liye sirf password kaafi nahi hai. PC par ek **device certificate** bhi hona chahiye. Yeh ek file hai jo batati hai ki "yeh office ka PC hai". Isliye password leak ho jaye, tab bhi ghar ke laptop se CRM nahi khulta.
 
-`localhost` ka matlab hai "yahi PC". Yeh links abhi sirf aapke PC par khulte hain. Phone ya doosre PC ke liye section 9 dekho.
+`localhost` ka matlab hai "yahi PC", isliye woh links sirf aapke PC par khulte hain. Section 2 se 7 mein PC wale address likhe hain. Internet wali copy mein screens wahi hain, sirf commands alag hain: section 9 dekho.
 
 ## 2. Roz chalu aur band karna
 
@@ -120,10 +122,12 @@ Number sabko chhupa hua dikhta hai, jaise `98••••••10`. Poora number
 
 ### Student ki taraf se
 
-1. Student <https://localhost:8444/universities> kholta hai.
+1. Student <https://localhost:8444> kholta hai. Universities seedha saamne aa jati hain, campus ki photo ke saath.
 2. Course chunta hai, budget aur filters lagata hai, aur teen universities tak **Compare** karta hai: fee, NAAC, NIRF, exams, kaun apply kar sakta hai.
 3. **I'm interested** dabata hai, chhota form bharta hai aur contact ki permission deta hai.
 4. Use "What happens next" dikhta hai: aage ke paanch kadam.
+
+![Student site ka pehla page](guide/81-home.png)
 
 ![Teen universities saath-saath](guide/82-side-by-side.png)
 
@@ -196,12 +200,25 @@ Inke bina bhi CRM chalta hai. Jo chahiye bas wahi jodo. Har account **aapko khud
 |---|---|---|
 | Email | Nayi Gmail + app password | Juda hua hai. Student ka reply aana asli mail se abhi check nahi hua |
 | WhatsApp | Meta developer | Code tayyar, account baaki |
-| Ek click se call, missed call | Exotel (Indian number) ya Twilio, paid | Code tayyar, account baaki |
+| Ek click se call, missed call | Exotel (Indian number) ya Twilio | Code tayyar. Exotel ka trial account bana hai, keys daalna baaki |
 | SMS | Exotel + DLT registration, ya Twilio | Code tayyar, account baaki |
 | Facebook aur Instagram ads | Facebook Page + Meta app | Code tayyar, account baaki |
 | AI | NVIDIA free ya Claude | NVIDIA juda hai, sirf sample students ke liye |
 
-Har baar same tareeka hai:
+### Exotel ka free trial
+
+Trial Exotel ki website ke hisaab se, 27 December 2026 ko dekha gaya:
+
+- Call sirf un numbers par jati hai jo aapne verify kiye hain, zyada se zyada 10. Naya number: Exotel mein **Settings > Whitelist Numbers**, phir OTP.
+- Ek test number milta hai. Student ko wahi dikhta hai.
+- Trial 7 din ka maano. Unke doosre page par 15 din likha hai. Free credits dobara nahi milte.
+- Asli students ko call karne ke liye KYC (business ke papers) aur paid plan chahiye.
+
+Ek call mein do phone bajte hain: pehle counsellor ka, phir student ka. Trial mein dono number verified hone chahiye.
+
+### Key daalne ka tareeka
+
+Har baar same tareeka hai (internet wali copy ke liye section 9):
 
 1. Account banao aur key lo.
 2. Key ko `.env` file mein daalo. Mail password aur AI key ke liye yeh chalao, likha hua dikhega nahi:
@@ -222,9 +239,31 @@ Yaad rakho:
 - Free NVIDIA key ke saath sample student mein kisi asli insaan ki detail mat likho.
 - WhatsApp mein student ke aakhri message ke 24 ghante baad sirf Meta ka approved template jata hai.
 
-## 9. Phone ya doosre PC se kholna
+## 9. Internet wali copy aur doosre PC
 
-**Student pages internet par:** Cloudflare ka free tunnel lagta hai. CONNECT.md section 2 follow karo. Isse student pages poori duniya ko dikhte hain, staff pages nahi. Kaam ke baad band karo:
+### Live server
+
+CRM Amazon Lightsail ke server par chal raha hai. Lightsail mein server kholo, **Connect using SSH** dabao, aur kaali window mein yeh chalao:
+
+| Kaam | Command |
+|---|---|
+| Haal dekhna | `sudo educrm status` |
+| Key ya password daalna | `sudo educrm set EXOTEL_KEY` (naam badal kar koi bhi) |
+| Naye PC ka certificate | `sudo educrm device "Desk 8 PC"`, phir `sudo educrm handout` |
+| Office ka internet badal gaya | `sudo educrm office NAYA-NUMBER/32` |
+| Abhi backup | `sudo educrm backup` |
+
+Naya version lagana ho toh yeh chalao. Pehle backup banta hai, data safe rehta hai:
+
+```bash
+cd ~/EduCrm && git pull && sudo bash aws/lightsail.sh
+```
+
+Poore steps [LIGHTSAIL.md](LIGHTSAIL.md) mein hain. Passwords server par hi `/data/educrm/secrets/demo-logins.txt` file mein hain, PC wale se alag.
+
+### Is PC wali copy ko phone par kholna
+
+Live server hai, toh iski zaroorat aksar nahi padegi. **Student pages internet par:** Cloudflare ka free tunnel lagta hai. CONNECT.md section 2 follow karo. Isse student pages poori duniya ko dikhte hain, staff pages nahi. Kaam ke baad band karo:
 
 ```powershell
 docker compose --profile online stop tunnel
@@ -233,6 +272,8 @@ docker compose --profile online stop tunnel
 **Office ke doosre PC se staff page:** `.env` mein is PC ka office wala IP likhna hota hai, `SERVER_NAMES` aur `PUBLIC_URL` mein. Yeh sabse pehli baar chalane se **pehle** hona chahiye, kyunki website ka certificate usi waqt banta hai. Abhi wale setup mein yeh nahi kiya gaya, isliye demo is PC se hi dikhao.
 
 ## 10. Backup
+
+Yeh PC wali copy ke liye hai. Live server ke liye section 9 dekho.
 
 Har 24 ghante mein apne aap encrypted backup banta hai aur check bhi hota hai. Haal **Office settings > Backups** mein dikhta hai. Abhi banana ho:
 
@@ -248,9 +289,9 @@ docker compose exec backup node server/backup.ts restore FILE-KA-NAAM.backup
 
 `secrets\owner\backup_key` aur `secrets\app` folder ki copy ek alag safe jagah rakho. Inke bina backup doosre PC par nahi khulega.
 
-## 11. Asli kaam ke liye khali CRM
+## 11. Is PC par khali CRM
 
-Abhi sample data chal raha hai. Asli students ke liye:
+Asli students ke liye live server istemaal karo, woh pehle se khali hai. Is PC wali copy ko bhi khali karna ho toh:
 
 1. `.env` mein yeh do lines daalo:
 
@@ -270,7 +311,7 @@ docker compose run --rm migrate node server/migrate.ts --reset
 5. Ab sirf do IDs hongi: `manager@educrm.test` (Desk 2) aur `admin@educrm.test` (Desk 3). Password `secrets\demo-logins.txt` mein hai, aur pehli baar mein badalna padega.
 6. Section 4 se apni team banao.
 
-Asli office ke liye AWS par lagao, steps [AWS.md](AWS.md) mein hain. Windows ke Docker mein visitor ka asli network address nahi dikhta, isliye office network wala check poora kaam nahi karta. Device certificate wala check theek chalta hai.
+Live server ka doosra, bada tareeka [AWS.md](AWS.md) mein hai. Windows ke Docker mein visitor ka asli network address nahi dikhta, isliye office network wala check poora kaam nahi karta. Device certificate wala check theek chalta hai.
 
 ## 12. Demo ke din
 
@@ -290,6 +331,8 @@ Asli office ke liye AWS par lagao, steps [AWS.md](AWS.md) mein hain. Windows ke 
 
 **Demo ke waqt**
 
+- Demo **is PC wali copy** se dikhao. Live wali khali hai.
+- Exotel se asli call dikhani ho toh ek din pehle do verified phones se ek baar chala kar dekho. Na chale toh haath se call wala tareeka dikhao.
 - Screen share karte samay `.env` aur `secrets` folder mat kholna.
 - Kavya ka account decoy step se pehle mat kholna. Woh nakli record kholte hi pause ho jata hai, yahi dikhana hai.
 - Jo simulated hai use simulated hi bolo.
@@ -306,6 +349,8 @@ Asli office ke liye AWS par lagao, steps [AWS.md](AWS.md) mein hain. Windows ke 
 | Message par "Simulated" | Woh sample student hai, ya channel juda nahi hai |
 | Message button band hai | **Contact clock** dekho: 7 din khatam, student ne stop bola, ya parent ki permission baaki |
 | Email nahi ja raha | Vikram > Channels mein wajah padho. Aksar app password badalna hota hai |
+| Exotel "Connected" nahi dikhata | Vikram > Channels mein wajah padho. Keys sahi hain toh `EXOTEL_REGION` badal kar dekho: `singapore` ya `mumbai` |
+| Call par KYC wala message | Trial mein woh number verified nahi hai. Exotel mein **Whitelist Numbers** dekho |
 | AI buttons nahi dikhte | Key nahi hai, ya free NVIDIA key ke saath asli student khula hai |
 | Aur kuch | Neeche wali command ki aakhri lines dekho |
 

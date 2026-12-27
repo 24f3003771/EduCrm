@@ -16,6 +16,7 @@
     "demo": "node test/clean.mjs show",
     "test:nvidia": "node test/clean.mjs nvidia",
     "ai:compare": "node --env-file=.env test/compare-ai.ts",
+    "guide": "node setup/guide.mjs",
     "test:exotel": "node test/clean.mjs exotel",
     "test:alone": "node test/clean.mjs alone",
     "test:university": "node test/clean.mjs uni",

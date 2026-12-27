@@ -79,10 +79,12 @@ Choose one phone service. **Exotel** gives an Indian office number. Twilio calls
 
 ### Exotel
 
-1. Make an account at <https://my.exotel.com>, finish its KYC and get an **ExoPhone**. That is the number students see. Ask Exotel these before you pay: may an ExoPhone call your students' numbers, what one call costs when both people are rung, and is **recording off** for the account.
-2. In the Exotel dashboard, open the API settings and copy the **account SID**, **API key** and **API token**. Note the region: Mumbai or Singapore.
+1. Make an account at <https://my.exotel.com>, finish its KYC and get an **ExoPhone**. That is the number students see. Ask Exotel these before you pay: may an ExoPhone call your students' numbers, what one call costs when both people are rung, and is recording switched on for the whole account. An account-wide setting overrides EduCRM's request not to record.
+2. In the Exotel dashboard, open the API settings and copy the **account SID**, **API key** and **API token**. Note the region: `api.in.exotel.com` is Mumbai and `api.exotel.com` is Singapore.
 3. Fill in `EXOTEL_SID`, `EXOTEL_KEY`, `EXOTEL_TOKEN` and `EXOTEL_NUMBER` in `.env`. For Singapore, also set `EXOTEL_REGION=singapore`. Then run `docker compose up -d`.
 4. Sign in as Vikram and open **Office settings > Channels**. Click to call must say **Connected**. Then open **People** and set the **Call phone** of each counsellor.
+
+**On the free trial**, calls reach only numbers you verified under **Settings > Whitelist Numbers**, at most 10. Verify both the counsellor's phone and the student's. Exotel gives one test number, so use that as `EXOTEL_NUMBER`. One page of theirs says the trial lasts 7 days and another says 15. Calling real students needs KYC and a paid plan.
 
 **Try it:** press **Call** on a new inquiry made with your own number. The counsellor's phone rings first, then the student's. EduCRM asks Exotel not to record. The length arrives up to two minutes after the call. A counsellor who does not want to wait types it.
 
