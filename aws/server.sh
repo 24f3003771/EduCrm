@@ -110,10 +110,10 @@ case "${1:-}" in
     c=$(printf 'url = "https://graph.facebook.com/v25.0/%s?fields=display_phone_number"\nheader = "Authorization: Bearer %s"\n' "$(val PHONE_ID)" "$(val TOKEN)" | curl -s -m 15 -K - || true)
     num=$(sed -n 's/.*"display_phone_number":"\([^"]*\)".*/\1/p' <<< "$c"); [ -n "$num" ] && echo "The CRM uses this number: $num" || echo "Meta refused the token or Phone number ID (code $(sed -n 's/.*"code":\([0-9]*\).*/\1/p' <<< "$c"))"
     f=$(dirname "$0")/whatsapp.mjs; [ -f "$f" ] || f="$D/aws/whatsapp.mjs"
-    [ -z "$(val TOKEN)" ] || dc exec -T app node --input-type=module - < "$f" || true
+    [ -z "$(val TOKEN)" ] || dc exec -T -e ACCOUNT="${2:-}" app node --input-type=module - < "$f" || true
     n=$(dc exec -T db psql -U educrm_owner educrm -Atc "select count(*) from audit_log where action='Unsigned whatsapp message' and at > now()-interval '1 day'" < /dev/null | tr -dc 0-9 || true)
     [ "${n:-0}" = 0 ] || echo "Refused today: $n messages with a wrong signature. The App secret was wrong when they came."
     echo "Last from Meta:"; dc logs --no-log-prefix --since 24h app 2>/dev/null | grep '^WhatsApp from Meta' | tail -5 || echo "Nothing has arrived since the last start. Is the app published, and is messages subscribed?" ;;
   status) dc ps --format 'table {{.Service}}\t{{.Status}}'; answers && echo "EduCRM answers." || echo "EduCRM does NOT answer."; df -h "$D" | tail -1; ls -t "$D/backups" | head -3 ;;
-  *) echo "educrm status | backup | restore [file] | device NAME [hours] | handout | office ADDRESS | set NAME | whatsapp | demo | empty" ;;
+  *) echo "educrm status | backup | restore [file] | device NAME [hours] | handout | office ADDRESS | set NAME | whatsapp [account ID] | demo | empty" ;;
 esac
