@@ -1,7 +1,8 @@
 FROM node:24-alpine AS web
 WORKDIR /app
 COPY package.json package-lock.json tsconfig.json ./
-RUN npm ci --no-audit --no-fund
+# npm stays silent when an optional part does not download, and the build then fails. So load the builder here, and try again.
+RUN for i in 1 2 3; do npm ci --no-audit --no-fund && node -e "import('rolldown').then(() => import('lightningcss'))" && exit 0; echo "Install was incomplete. Trying again."; npm cache clean --force; done; exit 1
 COPY web ./web
 RUN npm run build
 

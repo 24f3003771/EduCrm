@@ -20,6 +20,7 @@ export const live = {
 export const canSend = { whatsapp: DEMO || live.whatsapp, sms: DEMO || live.sms, email: DEMO || live.email, webchat: true }
 /** Shown to the office admin, so a wrong password or an expired token is easy to spot. */
 export const health = { emailIn: live.email ? 'Connecting' : '', emailOut: live.email ? 'Connecting' : '', whatsapp: live.whatsapp ? 'Connecting' : '', phone: live.call ? 'Connecting' : '' }
+const OTHER = 'Messages arrive for another number. Check the Phone number ID'
 const smtpPort = Number(env.MAIL_SMTP_PORT || 465)
 const mailer = live.email ? nodemailer.createTransport({ host: env.MAIL_SMTP_HOST || 'smtp.gmail.com', port: smtpPort, secure: smtpPort === 465, requireTLS: true,
   auth: { user: env.MAIL_USER!, pass: env.MAIL_PASSWORD! }, connectionTimeout: 10e3, greetingTimeout: 10e3, socketTimeout: 20e3 }) : null
@@ -38,7 +39,7 @@ export async function checkProviders() {
   if (phone.callOn || phone.smsOn) await phone.check().then(() => { health.phone = 'Connected' }, e => { health.phone = e.message })
   if (mailer) await mailer.verify().then(() => { health.emailOut = 'Connected' }, (e: any) => { health.emailOut = e.code === 'EAUTH' ? 'Sign-in failed. Check the address and app password' : 'Cannot reach the mail server' })
   if (live.whatsapp) await fetch(`${META}?fields=id`, { headers: { authorization: `Bearer ${env.WHATSAPP_TOKEN}` }, signal: AbortSignal.timeout(10e3) })
-    .then(async r => { health.whatsapp = r.ok ? 'Connected' : metaError(((await r.json().catch(() => null)) as any)?.error?.code) }, () => { health.whatsapp = 'Cannot reach Meta' })
+    .then(async r => { health.whatsapp = r.ok ? otherNumber ? OTHER : 'Connected' : metaError(((await r.json().catch(() => null)) as any)?.error?.code) }, () => { health.whatsapp = 'Cannot reach Meta' })
 }
 
 // The demo phone. It keeps messages in memory only, found by the full number they were sent to.
@@ -87,8 +88,16 @@ export const signed = (channel: string, body: string, given: unknown) =>
   typeof given === 'string' && safeEqual(given, channel === 'whatsapp' ? signature.whatsapp(body) : signature.other(body))
 
 /** Meta's webhook shape. The simulator sends the same shape through the same route. Another number on the same Meta app is ignored. */
-const values = (p: any): any[] => (p?.entry ?? []).flatMap((e: any) => e.changes ?? []).map((c: any) => c.value ?? {})
-  .filter((v: any) => !v.metadata?.phone_number_id || !live.whatsapp || String(v.metadata.phone_number_id) === env.WHATSAPP_PHONE_ID)
+const raw = (p: any): any[] => (p?.entry ?? []).flatMap((e: any) => e.changes ?? []).map((c: any) => c.value ?? {})
+const ours = (v: any) => !v.metadata?.phone_number_id || !live.whatsapp || String(v.metadata.phone_number_id) === env.WHATSAPP_PHONE_ID
+const values = (p: any) => raw(p).filter(ours)
+/** Says what arrived, without names, numbers or words. A message for another number is easy to miss, so the office admin sees it too. */
+let otherNumber = false
+export function noteWhatsApp(p: any) {
+  const all = raw(p), n = (l: any[], k: string) => l.reduce((s, v) => s + (v[k]?.length ?? 0), 0), lost = n(all.filter(v => !ours(v)), 'messages')
+  if (lost) { otherNumber = true; health.whatsapp = OTHER } else if (n(all.filter(ours), 'messages') && otherNumber) { otherNumber = false; health.whatsapp = 'Connected' }
+  console.log(`WhatsApp from Meta: ${n(all.filter(ours), 'messages')} messages, ${n(all.filter(ours), 'statuses')} receipts, ${lost} messages for another number`)
+}
 export function parseWhatsApp(p: any): Incoming[] {
   return values(p).flatMap(v => v.messages ?? []).filter((m: any) => m.type !== 'reaction').map((m: any) => ({
     channel: 'whatsapp', from: { kind: 'phone', value: String(m.from) },

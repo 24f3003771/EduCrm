@@ -102,6 +102,7 @@ SSH window mein:
 | Office ka internet badal gaya | `sudo educrm office NAYA-NUMBER/32` |
 | Naya PC | `sudo educrm device "Desk 8 PC"`, phir `handout`, phir CRM mein **Allow** |
 | Gmail ya WhatsApp ki key | `sudo educrm set MAIL_PASSWORD` |
+| WhatsApp juda ya nahi | `sudo educrm whatsapp`. Batata hai kya bhara hai, kaunsa number hai aur Meta se kya aaya. Koi key nahi dikhata |
 | Exotel se calling | `sudo educrm set EXOTEL_SID`, phir `EXOTEL_KEY`, `EXOTEL_TOKEN`, `EXOTEL_NUMBER` aur `EXOTEL_REGION` (`mumbai` ya `singapore`) ke liye bhi wahi. Steps [CONNECT.md](CONNECT.md) ke hisse 4 mein |
 | Demo students daalna, ya sab khali karna | `sudo educrm demo` ya `sudo educrm empty`. Dono purane students hata dete hain, backup ke baad |
 | Naya version | `cd ~/EduCrm`, `git pull`, phir `sudo bash aws/lightsail.sh` |

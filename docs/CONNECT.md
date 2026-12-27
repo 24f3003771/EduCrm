@@ -61,6 +61,10 @@ docker compose --profile online stop tunnel
 4. Run `docker compose up -d`.
 5. In Meta, open WhatsApp > **Configuration**. Set the callback URL to `https://your-tunnel-address/hooks/whatsapp` and the verify token to the words you made up. Save, then subscribe to **messages**.
 
+6. Meta delivers real messages only to a **published** app. Under App settings > Basic, set the privacy policy address to `https://your-student-address/privacy`, then publish. EduCRM serves that page. Read it first and make sure it is true for you.
+
+If Meta gives you a second number, `WHATSAPP_PHONE_ID` must be the ID of the number students write to. Messages for another number are ignored, and **Office settings > Channels** says so.
+
 **Try it:** fill in the form with your own number. Send "Hi" from your WhatsApp to the test number. It appears on the timeline. Answer with **Send on WhatsApp**, and it arrives on your phone. The timeline then shows Sent, Delivered or Read.
 
 ### Meta's 24-hour rule

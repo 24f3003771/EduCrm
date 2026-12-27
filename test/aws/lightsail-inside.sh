@@ -19,6 +19,7 @@ case $1 in
     is "a missing backup is refused" "$(educrm restore educrm-2020-01-01.backup 2>&1)" "No such backup."
     educrm device "Desk 8 PC" | tail -1; educrm handout; is "device files are packed" "$(tar tf /root/educrm-devices.tar | grep -c desk-8-pc.p12)" 1; is "the pack is private" "$(stat -c %a /root/educrm-devices.tar)" 600
     educrm office 10.78.0.10/32; (cd /home/u/clone; bash aws/lightsail.sh | tail -1); is "students stay after an update" "$(sql "select count(*) from leads where city='Testpur'")" 1; educrm status | tail -5
+    printf 'abc123word\n' | educrm set WHATSAPP_VERIFY_TOKEN | tail -1; w=$(educrm whatsapp); is "the WhatsApp check counts letters and shows no key" "$(grep -c 'VERIFY_TOKEN: 10 letters' <<< "$w") $(grep -c abc123word <<< "$w")" "1 0"
     is "demo without a yes changes nothing" "$(echo no | educrm demo 2>&1 | tail -1) $(sql "select count(*) from leads where city='Testpur'")" "Nothing changed. 1"
     echo yes | educrm empty | tail -1; is "empty leaves nobody and two logins" "$(sql "select (select count(*) from leads)||' '||(select count(*) from users)")" "0 2"
     echo yes | educrm demo | tail -1; is "demo brings fresh sample students" "$(sql "select count(*)>=480 and max(created_at)>now()-interval '1 day' from leads")" t; is "Priya can sign in again" "$(sql "select count(*) from users where email='priya@educrm.test'")" 1 ;;

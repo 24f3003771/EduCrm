@@ -82,6 +82,12 @@ test('the internet address refuses forged messages and hides the demo phone and 
   for (const p of ['/p/demo/received', '/p/%64emo/send', '/p/demo/send']) assert.equal((await net(p, { phone: '9876543210' })).status, 404, p)
   for (const p of ['/demo-phone', '/api/me', '/api/leads']) assert.equal((await net(p)).status, 404, p)
   assert.equal((await net('/')).status, 200)
+  const p = await net('/privacy'); assert.equal(p.status, 200); assert.match(p.raw, /<h1>Privacy policy<\/h1>[\s\S]*Reply STOP/)
+})
+test('a message for another number is ignored, and the office admin is told', async () => {
+  const state = async () => (await vikram('/api/people')).body.rules.health.whatsapp, msg = (id: string) => [{ id, from: '919000055888', type: 'text', text: { body: 'Hello other' } }]
+  assert.equal((await hook({ metadata: { phone_number_id: '777' }, messages: msg('wamid.other') })).status, 200); assert.match(await state(), /another number/)
+  assert.equal((await hook({ statuses: [] })).status, 200); assert.match(await state(), /another number/)
 })
 test('invented people are never messaged for real', async () => {
   const n = (await sent()).length, a = await find('Ananya Kulkarni')
