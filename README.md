@@ -21,7 +21,7 @@ To play an unregistered laptop, use another browser profile and press **Cancel**
 | Address | Who it is for |
 |---|---|
 | <https://localhost:8443> | Staff, registered devices only |
-| <https://localhost:8444> | Student inquiry form, in English and Hindi. Also `/universities` (compare and show interest), `/chat` and `/walk-in` |
+| <https://localhost:8444> | Student site. It opens on the universities, to compare and show interest. Also `/inquiry` (the form, in English and Hindi), `/chat` and `/walk-in` |
 | <https://localhost:8444/demo-phone> | Plays the student's handset. Demo mode only |
 
 ## Two ways to work

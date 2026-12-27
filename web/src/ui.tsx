@@ -22,7 +22,7 @@ export function useApi<T = any>(path: string | null, live = true) {
 export const key = location.hash.slice(1)
 export const brand = { name: 'EduCRM' }
 /** The TAWG logo beside the name of the system. */
-export const Brand = () => <span className="brand"><img src="/tawg-logo.svg" alt="TAWG" width="90" height="30" /><span>{brand.name}</span></span>
+export const Brand = () => <span className="brand"><img src="/tawg-logo.svg" alt="TAWG" width="90" height="30" />{brand.name && <span>{brand.name}</span>}</span>
 /** A university’s logo, or its initials until the logo file is added. */
 export const Logo = ({ p }: { p: { slug: string; name: string; logo: boolean } }) => <div className="logo">{p.logo ? <img src={`/uni/${p.slug}.png`} alt="" loading="lazy" /> : <span aria-hidden>{p.name.match(/\(([A-Z]{3,6})\)/)?.[1] ?? p.name.match(/^[A-Z]{4,}/)?.[0] ?? p.name.replace(/\(.*?\)|,.*/g, '').split(/[\s.]+/).filter(w => /^[A-Z]/.test(w)).map(w => w[0]).join('').slice(0, 4)}</span>}</div>
 export const Shell = ({ title, sub, side, tools, children }: { title: string; sub?: string; side?: string[]; tools?: ReactNode; children: ReactNode }) => <main className="phone"><header className="band"><div className="row between nowrap"><Brand />{tools}</div><h1>{title}</h1>{sub && <p>{sub}</p>}{side && <ul className="points">{side.map(x => <li key={x}>{x}</li>)}</ul>}</header><div className="body stack lg">{children}</div><Toast /></main>

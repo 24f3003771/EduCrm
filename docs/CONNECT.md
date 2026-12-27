@@ -21,7 +21,7 @@ To check the result, sign in as Vikram (Desk 3 certificate) and open **Office se
 
 EduCRM only reads the mailbox. It never deletes mail or marks it as read. Mail that was there before you connected is ignored, and so are newsletters and automatic replies.
 
-**Try it:** fill in the form at <https://localhost:8444> with your own details, using a different email address from the office one. You should get an email. Reply to it, and the reply appears on the student's timeline within seconds. Answer from EduCRM with **Send on Email**.
+**Try it:** fill in the form at <https://localhost:8444/inquiry> with your own details, using a different email address from the office one. You should get an email. Reply to it, and the reply appears on the student's timeline within seconds. Answer from EduCRM with **Send on Email**.
 
 ## 2. A public address
 

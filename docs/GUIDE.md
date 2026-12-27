@@ -162,7 +162,7 @@ Student ko private link milta hai. Email ya WhatsApp juda nahi hai toh **Give th
 
 | Raasta | Kaise |
 |---|---|
-| Website form | <https://localhost:8444> |
+| Website form | <https://localhost:8444/inquiry> |
 | Web chat | `/chat` page |
 | Reception | Counsellor ka **Walk-in form**, QR ke saath |
 | Haath se | **Add a student** |

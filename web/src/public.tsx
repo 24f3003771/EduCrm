@@ -86,9 +86,10 @@ function DemoPhone({ courses }: { courses: string[] }) {
 function App() {
   const s = useApi<Start>('/p/start', false)
   if (!s.data) return <Shell title={s.error ? 'We cannot load this page' : 'One moment'}>{s.error && <p>{s.error.message}</p>}</Shell>
-  brand.name = s.data.college; if (path === '/my-data') return <MyData />; if (path === '/parent') return <Parent />; if (path === '/video') return <Video />; if (path === '/documents') return <Documents />
+  brand.name = s.data.uni ? '' : s.data.college; if (path === '/my-data') return <MyData />; if (path === '/parent') return <Parent />; if (path === '/video') return <Video />; if (path === '/documents') return <Documents />
   const Page = { '/my': My, '/apply': Apply, '/pay': Pay, '/book': Book, '/agent': Agent }[path]; if (Page) return <Page />
-  if (path === '/universities' || path === '/compare') return <Universities start={s.data} />
+  const agent = new URLSearchParams(location.search).has('ref') // an agent's link opens the form
+  if (path === '/universities' || path === '/compare' || (path === '/' && s.data.uni && !agent)) return <Universities start={s.data} />
   if (path === '/chat') return <Chat start={s.data} />; if (path === '/demo-phone' && s.data.demo) return <DemoPhone courses={s.data.courses} />
   return <Inquiry start={s.data} walkin={path === '/walk-in'} />
 }
