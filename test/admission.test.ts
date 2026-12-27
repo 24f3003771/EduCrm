@@ -61,6 +61,12 @@ test('payments: never above the course fee, paid once, and the first one enrols'
   const next = (await list()).find((p: any) => p.status === 'due'), who = (await priya(`/api/leads/${s.id}`)).status === 200 ? priya : kavya; assert.notEqual((await who(`/api/payments/${next.id}`, { action: 'office', note: 'S-1' })).status, 200); good(await sameer(`/api/payments/${next.id}`, { action: 'office', note: 'S-1' })); assert.equal((await sameer(`/api/payments/${next.id}`, { action: 'cancel' })).status, 409)
   assert.match(good(await pub('/p/pay', { key: s.key })).list.find((p: any) => p.id === first.id).receipt, /^EC-\d+/); assert.ok(good(await neha('/api/payments')).sum.paid >= 280000); assert.doesNotMatch((await neha('/api/payments')).raw, /90000440/)
 })
+test('a student who finds no time says when to call, and asking again moves it', async () => {
+  const a = await person('Call Asker'), open = () => sql(`select count(*) from followups where lead_id=${a.id} and done_at is null and what like 'Counselling call, asked%'`)
+  assert.ok(good(await pub('/p/book', { key: a.key })).slots.some((x: any) => x.kind === 'Counselling call'), 'sample times are open')
+  for (const slot of ['morning', 'evening']) { const at = new Date(good(await pub('/p/book/act', { key: a.key, action: 'ask', slot })).at); assert.ok(+at > Date.now() && +at < Date.now() + 2 * 86400e3); assert.equal(open(), '1') }
+  assert.equal((await pub('/p/book/act', { key: a.key, action: 'ask', slot: 'toString' })).status, 400)
+})
 test('visits: one place goes to one student, reception checks in, closing frees and tells', async () => {
   const [a, b] = [await person('Visit One'), await person('Visit Two')]; assert.equal(good(await sameer('/api/slots', { kind: 'Campus visit', day: day(2), from: '10:00', to: '12:00', minutes: 60, places: 1, place: 'Main gate' })).added, 2); assert.equal((await sameer('/api/slots', { kind: 'Campus visit', day: day(2), from: '10:00', to: '12:00', minutes: 60, places: 1, place: 'Main gate' })).status, 409)
   const slot = good(await pub('/p/book', { key: a.key })).slots.find((x: any) => x.place === 'Main gate').id, r = await Promise.all([a, b].map(x => pub('/p/book/act', { key: x.key, id: slot }))); assert.deepEqual(r.map(x => x.status).sort(), [200, 409])

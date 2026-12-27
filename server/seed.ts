@@ -113,3 +113,9 @@ export async function seed(db: Client) {
   await box('webchat', 'After hours', null, 'Is the BCA evening batch open?', day(-1, 22, 48))
   await q('insert into reveals (lead_id,asked_by,reason) values ($1,$2,$3)', [ishita, U.Priya, 'The embassy form needs it'])
 }
+
+/** Counselling calls a student can book in the coming week. Runs after the slots table exists. */
+export async function seedTimes(db: { query: (sql: string, v?: unknown[]) => Promise<unknown> }) {
+  for (let d = 0; d < 8; d++) for (const h of [10, 11, 12, 15, 16, 17]) if (+istAt(d, h) > Date.now())
+    await db.query(`insert into slots (team_id,kind,starts_at,minutes,places,place,created_by) select team_id,'Counselling call',$1,30,3,'',id from users where role='teamlead' and team_id is not null`, [istAt(d, h)])
+}

@@ -3,7 +3,7 @@
 import pg from 'pg'
 import { readFileSync } from 'node:fs'
 import { env, secret } from './config.ts'
-import { seed, start } from './seed.ts'
+import { seed, seedTimes, start } from './seed.ts'
 import { universities } from './unisetup.ts'
 const db = new pg.Client({ host: env.DB_HOST ?? 'db', port: Number(env.DB_PORT ?? 5432), database: 'educrm', user: 'educrm_owner', password: readFileSync((env.OWNER_DIR ?? '/run/owner') + '/db_owner', 'utf8').trim() })
 await db.connect()
@@ -70,4 +70,5 @@ await db.query(`alter table events add column if not exists delivery text; alter
   update calls set ended_at=started_at where ended_at is null and provider_id is null`)
 await universities(db, !has)
 if (!has && env.SAMPLE_DATA === 'false') await db.query('update users set temp_pass=true')
+if (!has && env.SAMPLE_DATA !== 'false') await seedTimes(db)
 await db.end()

@@ -62,12 +62,12 @@ export function Pay() {
 }
 
 export function Book() {
-  const { data: s, stop, load } = usePage('/p/book'), [kind, setKind] = useState(''), d = useDo(); if (stop) return stop
+  const { data: s, stop, load } = usePage('/p/book'), [kind, setKind] = useState(''), [asked, setAsked] = useState(''), d = useDo(); if (stop) return stop
   const kinds = [...new Set(s.slots.map((x: any) => x.kind))] as string[], k = kinds.includes(kind) ? kind : kinds[0], days = new Map<string, any[]>(); for (const x of s.slots.filter((y: any) => y.kind === k)) { const n = when(x.starts_at).split(',').slice(0, -1).join(','); days.set(n, [...(days.get(n) ?? []), x]) }
   const act = (b: any, done: string) => d.run(async () => { try { await api('/p/book/act', { key, ...b }) } finally { await load() } }, done)
   return <Shell title="Visit us or talk to us" sub="Choose a time that suits you.">
     {s.mine.map((b: any) => <section key={b.id} className="note ok stack"><div><b>{b.kind}</b><br />{when(b.starts_at)}, {b.minutes} minutes{b.place && <><br />{b.place}</>}</div>{b.qr && <><img src={b.qr} width={160} height={160} alt="Entry code" /><p>Show this at reception, or say the code <b className="mono">{b.code}</b></p></>}<div><button className="btn" disabled={d.busy} onClick={() => act({ action: 'cancel', id: b.id }, 'Your booking is cancelled.')}>Cancel this booking</button></div></section>)}
-    {!kinds.length ? <p>No times are open right now. Please check again later.</p> : <><div className="tabs" role="tablist">{kinds.map(x => <button key={x} role="tab" aria-selected={x === k} onClick={() => setKind(x)}>{x}</button>)}</div>
+    {!kinds.length ? asked ? <p className="note ok"><b>Your counsellor will call you.</b><br />{when(asked)}</p> : <section className="stack"><h3>When should we call you?</h3><div className="row">{[['morning', 'Morning, 11 am'], ['afternoon', 'Afternoon, 3 pm'], ['evening', 'Evening, 6 pm']].map(([slot, label]) => <button key={slot} className="btn" disabled={d.busy} onClick={() => d.run(async () => setAsked((await api('/p/book/act', { key, action: 'ask', slot })).at), 'Saved.')}>{label}</button>)}</div><p className="small quiet">If that time has passed today, we call tomorrow.</p></section> : <><div className="tabs" role="tablist">{kinds.map(x => <button key={x} role="tab" aria-selected={x === k} onClick={() => setKind(x)}>{x}</button>)}</div>
       {[...days].map(([n, list]) => <section key={n} className="stack"><h3>{n}</h3><div className="row">{list.map(x => <button key={x.id} className="btn" disabled={d.busy} aria-label={`Book ${x.kind}, ${when(x.starts_at)}`} onClick={() => act({ id: x.id }, 'Booked. The details are above.')}>{when(x.starts_at).split(',').at(-1)}{x.left < 4 && <span className="small quiet"> {x.left} left</span>}</button>)}</div></section>)}</>}<Home /></Shell>
 }
 

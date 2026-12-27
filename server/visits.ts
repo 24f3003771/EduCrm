@@ -5,7 +5,7 @@ import QRCode from 'qrcode'
 import { all, asSystem, asUser, audit, one, sys } from './db.ts'
 import { PUBLIC_URL } from './config.ts'
 import { changed } from './bus.ts'
-import { addEvent, newLink, sendLink } from './gateway.ts'
+import { addEvent, newLink, sendLink, SLOTS, slotTime, type Slot } from './gateway.ts'
 import { times } from './admitrules.ts'
 import { contact } from './rules.ts'
 import { redact } from './redact.ts'
@@ -73,6 +73,16 @@ export async function publicVisits(app: FastifyInstance) {
     if (b.action === 'cancel') {
       const x = await asSystem(async q => { const x = await one(q, `update bookings b set status='cancelled' from slots s where b.id=$1 and b.lead_id=$2 and b.status='booked' and s.id=b.slot_id returning b.followup_id,s.kind`, [num(b.id), l.id]) ?? bad('That booking is already closed.', 409); if (x.followup_id) await q.query('update followups set done_at=now() where id=$1 and done_at is null', [x.followup_id]); await addEvent(q, { lead: l.id, channel: 'website', direction: 'in', title: `Cancelled their ${x.kind.toLowerCase()}` }); return x })
       await audit({ name: 'Student', device: 'Private link' }, `Cancelled a ${x.kind.toLowerCase()}`, 'Saved', l.ref); changed(); return { ok: true }
+    }
+    // No open time suits them, so they say when to call. Asking again moves the call instead of adding one.
+    if (b.action === 'ask') {
+      if (!Object.hasOwn(SLOTS, String(b.slot))) bad('Choose morning, afternoon or evening.')
+      const at = slotTime(b.slot as Slot), what = 'Counselling call, asked by the student'
+      await asSystem(async q => {
+        await q.query('update followups set done_at=now() where lead_id=$1 and what=$2 and done_at is null', [l.id, what]); await q.query('insert into followups (lead_id,due_at,what) values ($1,$2,$3)', [l.id, at, what])
+        await addEvent(q, { lead: l.id, channel: 'website', direction: 'in', title: 'Asked for a counselling call', body: words(at) }); await q.query('update leads set inquiry_at=now() where id=$1', [l.id])
+      })
+      await audit({ name: 'Student', device: 'Private link' }, 'Asked for a counselling call', 'Saved', l.ref); changed(); return { ok: true, at }
     }
     const s = await asSystem(async q => {
       const s = await one(q, `select * from slots where id=$1 and team_id=$2 and cancelled_at is null and starts_at > now() for update`, [num(b.id), l.team_id]) ?? bad('That time is no longer open. Choose another.', 409)
