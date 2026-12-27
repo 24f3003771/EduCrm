@@ -28,7 +28,7 @@ import { programmes, publicUniversities, sharedWith, unshare } from './universit
 import * as twilio from './twilio.ts'
 import { settings } from './settings.ts'
 import { putContact, safeEqual, sha, token } from './vault.ts'
-import { drain, ICE, push, roomByKey } from './video.ts'
+import { drain, iceServers, push, roomByKey } from './video.ts'
 
 const bad = (m: string, code = 400): never => { throw new Refused(code, 'input', m) }
 const text = (v: unknown, max: number, what: string) => (typeof v === 'string' && v.trim() && v.length <= max ? v.trim() : bad(`${what} is missing or too long.`)) as string
@@ -128,7 +128,7 @@ export async function publicRoutes(app: FastifyInstance) {
   // Student side of a video session
   const room = (k: unknown) => (typeof k === 'string' && roomByKey(k)) || bad('This session has ended.', 404)
   app.post('/p/video', async r => { limit(r, 'poll', 600); const b = r.body as any, x = room(b?.key); if (b.message) { x.joined = true; push(x.staff, b.message) } return drain(x.student) })
-  app.post('/p/video/ice', async r => { limit(r, 'poll', 600); room((r.body as any)?.key); return ICE })
+  app.post('/p/video/ice', async r => { limit(r, 'poll', 600); room((r.body as any)?.key); return iceServers() })
 
   // Provider webhooks: signature checked over the raw body, before anything is read
   app.register(async h => {

@@ -14,13 +14,14 @@ import { moveStage, staffAdmission } from './admission.ts'
 import * as ads from './ads.ts'
 import { agentRoutes } from './agents.ts'
 import { autoRoutes } from './auto.ts'
+import { costRoutes } from './costs.ts'
 import * as pay from './pay.ts'
 import { staffPayments } from './pay.ts'
 import { staffVisits } from './visits.ts'
 import { aiRoutes } from './aiwork.ts'
 import * as ai from './ai.ts'
 import { staffDocuments } from './documents.ts'
-import { closeRoom, drain, ICE, openRoom, push, roomById } from './video.ts'
+import { closeRoom, drain, iceServers, openRoom, push, roomById } from './video.ts'
 import { canSend, health, live } from './providers.ts'
 import { collegeRoutes, LANGUAGES } from './college.ts'
 import { staffUniversities } from './universities.ts'
@@ -90,7 +91,7 @@ async function countOne(r: FastifyRequest, l: any) {
 export const on = (roles: Role[]) => ({ config: { roles } })
 export async function staffRoutes(app: FastifyInstance) {
   app.addHook('preHandler', gate)
-  await deskRoutes(app); await staffDocuments(app); await aiRoutes(app); await staffAdmission(app); await staffPayments(app); await staffVisits(app); await autoRoutes(app); await agentRoutes(app); await collegeRoutes(app); await staffUniversities(app)
+  await deskRoutes(app); await staffDocuments(app); await aiRoutes(app); await staffAdmission(app); await staffPayments(app); await staffVisits(app); await autoRoutes(app); await costRoutes(app); await agentRoutes(app); await collegeRoutes(app); await staffUniversities(app)
   const ANY: Role[] = ['counsellor', 'teamlead', 'manager', 'admin']
 
   // Sign in
@@ -294,11 +295,11 @@ export async function staffRoutes(app: FastifyInstance) {
   app.post('/api/leads/:id/video', on(WORK), async r => {
     const l = await mine(r); if (!(l.parent_note && contact(l).unlock === 'parent')) await mayContact(r, l, 'start a video session with') // a parent who agreed may show their ID on video
     const room = openRoom(l.id, r.user.id), link = `${PUBLIC_URL}/video#${room.key}`
-    const s = await sendLink(l.id, `${r.user.name} is ready for your video session: ${link}`)
+    const s = await sendLink(l.id, `${r.user.name} is ready for your video session: ${link}`).catch(() => ({ channel: 'webchat' as const, simulated: false })) // the Join button on their page still works
     await asSystem(async q => { await addEvent(q, { lead: l.id, channel: 'video', direction: 'out', title: 'Video session opened', body: s.channel === 'webchat' ? 'The student can join from their page.' : 'A private link was sent to the student.', actor: r.user.id })
       await q.query('update leads set first_reply_at=coalesce(first_reply_at,now()), reply_due_at=null where id=$1', [l.id]) })
     await audit(r.user, 'Opened a video session', 'Allowed', l.ref); changed()
-    return { room: room.id, name: l.name, ice: ICE, demoLink: DEMO && s.simulated ? link : null, page: s.channel === 'webchat' }
+    return { room: room.id, name: l.name, ice: iceServers(), demoLink: DEMO && s.simulated ? link : null, page: s.channel === 'webchat' }
   })
   const room = (r: FastifyRequest) => { const x = roomById(String((r.params as any).room)); return (x && x.user === r.user.id ? x : bad('This session has ended.', 404)) as NonNullable<typeof x> }
   app.get('/api/video/:room', on(WORK), async r => drain(room(r).staff))

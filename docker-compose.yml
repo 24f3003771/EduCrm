@@ -80,6 +80,7 @@ services:
       TWILIO_API: ${TWILIO_API:-}
       STUN_URL: ${STUN_URL:-}
       TURN_URL: ${TURN_URL:-}
+      TURN_SECRET: ${TURN_SECRET:-}
       TURN_USER: ${TURN_USER:-}
       TURN_PASSWORD: ${TURN_PASSWORD:-}
       MAIL_USER: ${MAIL_USER:-}

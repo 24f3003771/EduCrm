@@ -1,8 +1,6 @@
 // One-to-one browser video. The server only passes set-up messages; pictures and sound go directly between the two sides.
 import { sha, token } from './vault.ts'
-import { env } from './config.ts'
-/** Helps two browsers on different networks find each other. A TURN server is needed behind strict firewalls. */
-export const ICE = [{ urls: env.STUN_URL || 'stun:stun.cloudflare.com:3478' }, ...(env.TURN_URL ? [{ urls: env.TURN_URL, username: env.TURN_USER ?? '', credential: env.TURN_PASSWORD ?? '' }] : [])]
+export { iceServers } from './ice.ts'
 type Room = { key: string; lead: number; user: number; until: number; staff: unknown[]; student: unknown[]; joined: boolean }
 const rooms = new Map<string, Room>()
 export function openRoom(lead: number, user: number) {

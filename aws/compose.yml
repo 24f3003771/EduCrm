@@ -22,4 +22,15 @@ services:
     ports: !override ["80:80", "443:443"]
     volumes: !override ["./aws/Caddyfile:/etc/caddy/Caddyfile:ro", "./secrets/tls:/tls:ro", "caddy_data:/data"]
   backup: { logging: *logs }
+  # Carries video when two networks cannot reach each other, as with most mobile data. "educrm video" switches it on.
+  turn:
+    image: coturn/coturn:4.7.0-alpine
+    profiles: [video]
+    network_mode: host
+    restart: unless-stopped
+    logging: *logs
+    mem_limit: 256m
+    environment: { TURN_SECRET: "${TURN_SECRET:-}" }
+    # It may pass video to the internet, never to this server's own network.
+    entrypoint: ["sh", "-c", "exec turnserver -n --log-file=stdout --use-auth-secret --static-auth-secret=\"$$TURN_SECRET\" --realm=educrm --external-ip=${TURN_IP:-127.0.0.1} --listening-port=3478 --min-port=49160 --max-port=49259 --user-quota=8 --total-quota=80 --max-bps=400000 --no-tls --no-dtls --no-cli --no-multicast-peers --denied-peer-ip=0.0.0.0-0.255.255.255 --denied-peer-ip=10.0.0.0-10.255.255.255 --denied-peer-ip=100.64.0.0-100.127.255.255 --denied-peer-ip=127.0.0.0-127.255.255.255 --denied-peer-ip=169.254.0.0-169.254.255.255 --denied-peer-ip=172.16.0.0-172.31.255.255 --denied-peer-ip=192.168.0.0-192.168.255.255 --denied-peer-ip=::-ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff"]
 volumes: { caddy_data: {} }

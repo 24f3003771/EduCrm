@@ -105,6 +105,15 @@ case "${1:-}" in
     f=$(dirname "$0")/exotel.mjs; [ -f "$f" ] || f="$D/aws/exotel.mjs"
     dc exec -T app node --input-type=module - < "$f" || true
     echo "Last errors from Exotel:"; dc logs --no-log-prefix --since 24h app 2>/dev/null | grep '^Exotel [0-9]' | tail -5 || echo "None since the last start." ;;
+  video) # a relay, so video also works on mobile data. The firewall of the server must let it through.
+    grep -q '^TURN_SECRET=.' "$D/.env" || put TURN_SECRET "$(openssl rand -hex 32)"
+    ip=$(curl -4 -fsS --max-time 20 https://checkip.amazonaws.com) || die "This server has no internet."
+    own=$(ip -4 route get 1.1.1.1 | sed -n 's/.* src \([0-9.]*\).*/\1/p'); [ "$own" = "$ip" ] || ip="$ip/$own"
+    site=$(grep '^STUDENT_DOMAIN=' "$D/.env" | cut -d= -f2-); put TURN_IP "$ip"
+    put TURN_URL "turn:$site:3478?transport=udp,turn:$site:3478?transport=tcp"; put COMPOSE_PROFILES video
+    dc up -d; healthy; save_keys; sleep 2
+    [ -n "$(dc ps -q --status running turn)" ] || { dc logs --tail 10 turn >&2; die "The video relay did not start."; }
+    echo "The video relay is on. In the server's firewall, open: UDP 3478, TCP 3478 and UDP 49160-49259." ;;
   template) # lets the office write first on WhatsApp: asks Meta for approval, and switches it on once approved
     val() { grep "^WHATSAPP_$1=" "$D/.env" | cut -d= -f2- || true; }
     [ -n "$(val TOKEN)" ] || die "Connect WhatsApp first."
@@ -132,5 +141,5 @@ case "${1:-}" in
     [ "${n:-0}" = 0 ] || echo "Refused today: $n messages with a wrong signature. The App secret was wrong when they came."
     echo "Last from Meta:"; dc logs --no-log-prefix --since 24h app 2>/dev/null | grep '^WhatsApp from Meta' | tail -5 || echo "Nothing has arrived since the last start. Is the app published, and is messages subscribed?" ;;
   status) dc ps --format 'table {{.Service}}\t{{.Status}}'; answers && echo "EduCRM answers." || echo "EduCRM does NOT answer."; df -h "$D" | tail -1; ls -t "$D/backups" | head -3 ;;
-  *) echo "educrm status | backup | restore [file] | device NAME [hours] | handout | office ADDRESS | set NAME | whatsapp [account ID] | template [account ID] | exotel | demo | empty" ;;
+  *) echo "educrm status | backup | restore [file] | device NAME [hours] | handout | office ADDRESS | set NAME | whatsapp [account ID] | template [account ID] | exotel | video | demo | empty" ;;
 esac

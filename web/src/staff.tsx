@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Bell, CalendarCheck, Inbox as InboxIcon, LayoutList, IndianRupee, Settings, Sun, Users, Copy, ChartNoAxesColumn, LogOut, QrCode, ListChecks, CalendarOff, FileUp, KeyRound, FileChartColumn, CalendarClock, Handshake, MessageSquareReply, Wallet, GraduationCap } from 'lucide-react'
+import { Bell, CalendarCheck, Inbox as InboxIcon, LayoutList, IndianRupee, Settings, Sun, Users, Copy, ChartNoAxesColumn, LogOut, QrCode, ListChecks, CalendarOff, FileUp, KeyRound, FileChartColumn, CalendarClock, Handshake, MessageSquareReply, Wallet, GraduationCap, ReceiptIndianRupee } from 'lucide-react'
 import './theme.css'
 import { Brand, api, ApiError, events, Toast, useDo, when } from './ui.tsx'
 import { Followups, Inbox, Leads, MyDay, Fees, WalkIn } from './counsellor.tsx'
 import { College, Reports } from './college.tsx'
+import { Costs } from './costs.tsx'
 import { Agents, Auto, PaymentList, Visits } from './admission.tsx'
 import { Universities } from './universities.tsx'
 import { Password, Shifts, Upload } from './desk.tsx'
@@ -13,7 +14,7 @@ import { Admissions, Alerts, Duplicates, Office, Team, AuditTable } from './offi
 const MENU: Record<string, [string, any, any][]> = {
   counsellor: [['My day', Sun, MyDay], ['Inbox', InboxIcon, Inbox], ['My leads', LayoutList, Leads], ['Follow-ups', CalendarCheck, Followups], ['Visits', CalendarClock, Visits], ['Payments', Wallet, PaymentList], ['Walk-in form', QrCode, WalkIn], ['Fees', IndianRupee, Fees]],
   teamlead: [['Team today', Users, Team], ['Reports', FileChartColumn, Reports], ['Team students', LayoutList, Leads], ['Inbox', InboxIcon, Inbox], ['Visits', CalendarClock, Visits], ['Payments', Wallet, PaymentList], ['Duplicates', Copy, Duplicates], ['Days off', CalendarOff, Shifts], ['Upload leads', FileUp, Upload], ['Fees', IndianRupee, Fees], ['Team log', ListChecks, () => <div className="wrap stack lg"><h1>What the team did</h1><AuditTable /></div>]],
-  manager: [['Admissions', ChartNoAxesColumn, Admissions], ['Reports', FileChartColumn, Reports], ['Alerts and incidents', Bell, Alerts], ['All students', LayoutList, Leads], ['Payments', Wallet, PaymentList], ['Agents', Handshake, Agents], ['Automatic follow-up', MessageSquareReply, Auto], ['Fees', IndianRupee, Fees], ['Settings', Settings, College]],
+  manager: [['Admissions', ChartNoAxesColumn, Admissions], ['Reports', FileChartColumn, Reports], ['Alerts and incidents', Bell, Alerts], ['All students', LayoutList, Leads], ['Payments', Wallet, PaymentList], ['Costs', ReceiptIndianRupee, Costs], ['Agents', Handshake, Agents], ['Automatic follow-up', MessageSquareReply, Auto], ['Fees', IndianRupee, Fees], ['Settings', Settings, College]],
   admin: [['Office settings', Settings, Office]],
 }
 const ROLE: Record<string, string> = { counsellor: 'Counsellor', teamlead: 'Team lead', manager: 'Manager', admin: 'Office admin' }

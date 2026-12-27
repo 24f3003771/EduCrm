@@ -123,7 +123,7 @@ Twilio's limits, checked on 27 December 2026:
 
 ## 5. Video between different networks
 
-This works without any setup on most home and mobile networks. A strict office firewall may block it. Then rent a TURN server and fill in the `TURN_` settings.
+This works without any setup on most home and mobile networks. A strict office firewall may block it. Mobile data often does too. On the Lightsail or AWS server, `sudo educrm video` starts a relay for this, and you open UDP 3478, TCP 3478 and UDP 49160-49259 in the server's firewall. Elsewhere, rent a TURN server and fill in the `TURN_` settings.
 
 ## 6. AI
 

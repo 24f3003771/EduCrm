@@ -112,3 +112,9 @@ test('the first WhatsApp message is sent for approval once, and only an approved
     if (body) { const t = body.components[0].text; assert.doesNotMatch(t, /^\{\{|\}\}$/); assert.ok(t.length + 20 + 750 <= 1024); assert.equal(body.category, 'UTILITY') }
   }
 })
+test('the monthly bill adds every service once, and video passes run out', async () => {
+  const { bill, PRICES } = await import('../server/prices.ts'), p = Object.fromEntries(Object.entries(PRICES).map(([k, x]) => [k, x.start])) as any, b = bill({ first: 1000, call: 10 }, p, 2), of = (k: string) => b.list.find(x => x.key === k)!.cost
+  assert.equal(of('first'), 115); assert.equal(of('call'), 6.3); assert.equal(of('sms'), 0); assert.equal(of('server'), 2755); assert.equal(of('ai'), 190); assert.equal(b.total, 115 + 6.3 + 200 + 2755 + 190)
+  const { iceServers } = await import('../server/ice.ts'), { env } = await import('../server/config.ts'); assert.equal(iceServers().length, 1)
+  Object.assign(env, { TURN_URL: 'turn:a.test:3478', TURN_SECRET: 'k' }); const pass = iceServers(0)[1]!; assert.equal(pass.username, '10800:educrm'); assert.match(pass.credential!, /^[\w+/]{27}=$/); Object.assign(env, { TURN_URL: '', TURN_SECRET: '' })
+})
