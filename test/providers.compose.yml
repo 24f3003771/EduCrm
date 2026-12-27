@@ -1,0 +1,62 @@
+# A separate copy of EduCRM with a local mail server and a stand-in for Meta. Nothing leaves this PC.
+# Every address and key is fixed here, so real settings in .env are never used.
+name: educrm-test
+services:
+  cert:
+    image: educrm-app
+    command: ["sh", "-c", "cd /certs && [ -f mail.p12 ] || (openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj /CN=mail -addext subjectAltName=DNS:mail -keyout k -out mail.crt && openssl pkcs12 -export -inkey k -in mail.crt -name mail -passout pass:changeit -out mail.p12 && chmod 644 /certs/*)"]
+    volumes: ["certs:/certs"]
+  mail:
+    image: greenmail/standalone:2.1.8
+    environment:
+      GREENMAIL_OPTS: "-Dgreenmail.smtps.hostname=0.0.0.0 -Dgreenmail.smtps.port=465 -Dgreenmail.imaps.hostname=0.0.0.0 -Dgreenmail.imaps.port=993 -Dgreenmail.users=admissions:pw@mail.test,student:pw@mail.test,stranger:pw@mail.test -Dgreenmail.users.login=email -Dgreenmail.tls.keystore.file=/certs/mail.p12 -Dgreenmail.tls.keystore.password=changeit"
+    volumes: ["certs:/certs:ro"]
+    ports: !override ["127.0.0.1:13465:465", "127.0.0.1:13993:993"]
+    depends_on: { cert: { condition: service_completed_successfully } }
+  meta:
+    image: educrm-app
+    command: ["node", "/t/fake-meta.mjs"]
+    volumes: ["./test:/t:ro"]
+    ports: ["127.0.0.1:19090:9090"]
+  app:
+    environment:
+      DEMO_MODE: "true"
+      PUBLIC_URL: https://localhost:18444
+      WHATSAPP_API: http://meta:9090/v
+      WHATSAPP_TOKEN: test-token
+      WHATSAPP_PHONE_ID: "555"
+      WHATSAPP_APP_SECRET: test-app-secret
+      WHATSAPP_VERIFY_TOKEN: test-verify
+      WHATSAPP_TEMPLATE: ""
+      AI_API_KEY: ""
+      NVIDIA_API_KEY: ""
+      RAZORPAY_API: http://meta:9090/rzp
+      RAZORPAY_KEY_ID: rzp_test_1
+      RAZORPAY_KEY_SECRET: rzp-secret
+      RAZORPAY_WEBHOOK_SECRET: rzp-hook
+      META_API: http://meta:9090/leads
+      META_PAGE_TOKEN: page-token
+      META_PAGE_ID: "777"
+      META_APP_SECRET: test-app-secret
+      META_VERIFY_TOKEN: ads-verify
+      TWILIO_API: http://meta:9090/tw
+      TWILIO_SID: AC1
+      TWILIO_TOKEN: tw-token
+      TWILIO_NUMBER: "+15550001111"
+      TURN_URL: ""
+      MAIL_USER: admissions@mail.test
+      MAIL_PASSWORD: pw
+      MAIL_FROM: ""
+      MAIL_FOLDER: INBOX
+      MAIL_SMTP_HOST: mail
+      MAIL_SMTP_PORT: "465"
+      MAIL_IMAP_HOST: mail
+      MAIL_IMAP_PORT: "993"
+      NODE_EXTRA_CA_CERTS: /certs/mail.crt
+    volumes: !override ["./secrets/app:/run/app:ro", "anchors:/anchors", "certs:/certs:ro"]
+    ports: !override []
+  caddy:
+    ports: !override ["127.0.0.1:18443:8443", "127.0.0.1:18444:8444", "127.0.0.1:18445:8445"]
+  backup:
+    volumes: !override ["bk:/backups", "./secrets/owner:/run/owner:ro"]
+volumes: { certs: {}, anchors: {}, bk: {} }

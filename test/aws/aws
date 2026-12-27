@@ -1,0 +1,13 @@
+#!/bin/bash
+# A pretend AWS for the test: buckets are folders under /s3 and the secret is a file.
+p() { case $1 in s3://*) echo "/s3/${1#s3://}" ;; *) echo "$1" ;; esac; }
+echo "$*" | cut -c1-200 >> /s3/calls.log
+case "$1 $2" in
+  "s3 cp") a=$(p "$3"); b=$(p "$4"); mkdir -p "$(dirname "$b")"; if [[ " $* " == *" --recursive "* ]]; then mkdir -p "$b"; cp "$a"/*.p12 "$b"; else cp "$a" "$b"; fi ;;
+  "s3 sync") a=$(p "$3"); b=$(p "$4"); mkdir -p "$b"; cp -np "$a"/educrm-*.backup "$b" 2>/dev/null || true ;;
+  "s3 ls") ls "$(p "$3")" | sed 's/^/2026-01-01 00:00:00 1 /' ;;
+  "secretsmanager put-secret-value") all="$*"; cp "${all##*file://}" /s3/secret ;;
+  "secretsmanager get-secret-value") cat /s3/secret 2>/dev/null || echo none ;;
+  "cloudwatch put-metric-data") ;;
+  *) echo "pretend aws does not know: $*" >&2; exit 1 ;;
+esac

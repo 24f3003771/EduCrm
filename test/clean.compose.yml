@@ -1,0 +1,11 @@
+# A separate copy with fresh sample data and nothing real connected, for test/live.test.ts and test/demo.ts.
+name: educrm-check
+services:
+  app:
+    environment: { DEMO_MODE: "${CHECK_DEMO:-true}", PUBLIC_URL: "https://localhost:${CHECK_PUBLIC:-28444}", MAIL_USER: "", MAIL_PASSWORD: "", WHATSAPP_TOKEN: "", WHATSAPP_PHONE_ID: "", WHATSAPP_APP_SECRET: "", TWILIO_SID: "", RAZORPAY_KEY_ID: "", RAZORPAY_KEY_SECRET: "", META_PAGE_TOKEN: "", META_PAGE_ID: "", META_APP_SECRET: "", AI_API_KEY: "${CHECK_AI:-}", AI_API: "http://meta:9090/ai", AI_MODEL: "", AI_DAILY_LIMIT: "60", NVIDIA_API_KEY: "${CHECK_NVIDIA:-}", NVIDIA_API: "http://meta:9090/nv/v1", NVIDIA_MODEL: "" }
+    volumes: !override ["./secrets/app:/run/app:ro", "anchors:/anchors"]
+    ports: !override ["127.0.0.1:${CHECK_SMTP:-22525}:2525"]
+  meta: { image: educrm-app, command: [node, /t/fake-meta.mjs], volumes: ["./test:/t:ro"], ports: ["127.0.0.1:${CHECK_META:-29090}:9090"] }
+  caddy: { ports: !override ["127.0.0.1:${CHECK_STAFF:-28443}:8443", "127.0.0.1:${CHECK_PUBLIC:-28444}:8444"] }
+  backup: { profiles: [never] }
+volumes: { anchors: {} }
