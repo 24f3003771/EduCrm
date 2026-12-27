@@ -64,10 +64,12 @@ test('old mail and newsletters are skipped, and unknown people go to the inbox',
 })
 test('WhatsApp text is refused until the student writes, then really sent', async () => {
   const no = await priya(`/api/leads/${id}/message`, { channel: 'whatsapp', text: 'Hello' }); assert.equal(no.status, 409); assert.match(no.body.message, /24 hours/); assert.equal((await sent()).length, 0)
+  assert.equal((await lead()).whatsappUntil, null); assert.equal((await pub('/p/start')).body.whatsapp, '15550100555')
   assert.equal((await hook({ messages: [{ id: 'wamid.in1', from: '919000055501', type: 'text', text: { body: 'Hi, fees?' } }] })).status, 200); assert.equal((await hook({ messages: [{ id: 'wamid.in1', from: '919000055501', type: 'text', text: { body: 'Hi, fees?' } }] })).status, 200)
   assert.equal((await lead()).events.filter((e: any) => e.body === 'Hi, fees?').length, 1)
   const r = await priya(`/api/leads/${id}/message`, { channel: 'whatsapp', text: 'The fee is ₹6,40,000' }); assert.equal(r.status, 200, r.raw); assert.equal(r.body.simulated, false)
   const s = (await sent()).at(-1); assert.equal(s.url, '/v/555/messages'); assert.equal(s.to, '919000055501'); assert.equal(s.text.body, 'The fee is ₹6,40,000')
+  const h = (Date.parse((await lead()).whatsappUntil) - Date.now()) / 3600e3; assert.ok(h > 23 && h < 24, `${h}`)
 })
 test('delivery news is shown, never goes backwards, and a failure returns to the queue', async () => {
   const state = async (b: string) => (await lead()).events.find((e: any) => e.body === b)

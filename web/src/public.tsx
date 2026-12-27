@@ -8,10 +8,12 @@ import { api, brand, key, say, Shell, time, useApi, useDo } from './ui.tsx'
 import { connect } from './rtc.ts'
 
 const path = location.pathname
+/** Opens WhatsApp with the first message ready. The student sends it, so Meta lets a counsellor answer. */
+const wa = (s: Start, text: string) => `https://wa.me/${s.whatsapp}?text=${encodeURIComponent(text)}`
 function Inquiry({ start, walkin }: { start: Start; walkin: boolean }) {
   const [done, set] = useState(''), { lang, t, tools } = useLang()
-  if (done) return <Shell title={`${t.thanks}, ${done.split(' ')[0]}`} sub={walkin ? t.seat : t.soon} tools={tools}><p className="note ok">{t.saved} {start.sends ? t.link : t.nolink}</p>{start.uni && !walkin && <a href="/universities">{t.compare}</a>}{walkin && <button className="btn" onClick={() => set('')}>{t.next}</button>}</Shell>
-  return <Shell title={start.uni ? t.title : t.ownTitle} sub={start.uni ? t.sub : t.ownSub} side={start.uni ? t.side : undefined} tools={tools}><InquiryForm start={start} lang={lang} channel={walkin ? 'walkin' : 'website'} onDone={(_, n) => set(n)} />{!walkin && <p className="row" style={{ gap: 24 }}>{start.uni && <a href="/universities">{t.compare}</a>}<a href="/chat">{t.chatLink}</a></p>}</Shell>
+  if (done) return <Shell title={`${t.thanks}, ${done.split(' ')[0]}`} sub={walkin ? t.seat : t.soon} tools={tools}><p className="note ok">{t.saved} {start.sends ? t.link : t.nolink}</p>{start.whatsapp && !walkin && <section className="stack"><a className="btn main" style={{ textAlign: 'center' }} href={wa(start, `Hi, this is ${done.split(' ')[0]}. I just filled in the admission form.`)} target="_blank" rel="noreferrer">{t.waNext}</a><p className="small quiet">{t.waWhy}</p></section>}{start.uni && !walkin && <a href="/universities">{t.compare}</a>}{walkin && <button className="btn" onClick={() => set('')}>{t.next}</button>}</Shell>
+  return <Shell title={start.uni ? t.title : t.ownTitle} sub={start.uni ? t.sub : t.ownSub} side={start.uni ? t.side : undefined} tools={tools}><InquiryForm start={start} lang={lang} channel={walkin ? 'walkin' : 'website'} onDone={(_, n) => set(n)} />{!walkin && <p className="row" style={{ gap: 24 }}>{start.uni && <a href="/universities">{t.compare}</a>}<a href="/chat">{t.chatLink}</a>{start.whatsapp && <a href={wa(start, 'Hi, I have a question about admission.')} target="_blank" rel="noreferrer">{t.waLink}</a>}</p>}</Shell>
 }
 function Chat({ start }: { start: Start }) {
   const [s, set] = useState<{ chat: string; since: string } | null>(null), [list, setList] = useState<any[]>([]), [text, setText] = useState(''), d = useDo()

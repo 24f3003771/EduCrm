@@ -79,7 +79,7 @@ createServer((q, s) => {
       return out(200, { id, form_id: '42', platform: 'ig', field_data: [f('full_name', good ? `Ad ${id}` : 'Unclear Ad'), f('phone_number', { ad001: '+919000055571', slow1: '+919000055572', unclear1: '+919000055573' }[id]), f('which_course', 'bba'), ...(good ? [f('are_you_18_or_older?', 'yes')] : [])], ...(good ? { custom_disclaimer_responses: [{ checkbox_key: 'contact', is_checked: '1' }] } : {}) })
     }
     if (q.headers.authorization !== 'Bearer test-token') return out(401, { error: { code: 190 } })
-    if (q.method === 'GET') return out(200, { id: '555' })
+    if (q.method === 'GET') return out(200, { id: '555', display_phone_number: '+1 555-010-0555' })
     const b = JSON.parse(d); if (b.to === '919000055509') return out(400, { error: { code: 131030, message: `${b.to} not allowed` } })
     sent.push({ url: q.url, ...b }); out(200, { messages: [{ id: `wamid.${sent.length}` }] })
   })

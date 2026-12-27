@@ -2,7 +2,7 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import QRCode from 'qrcode'
 import { all, asSystem, asUser, audit, one, sys, type Q, type Role, type User } from './db.ts'
-import { DEMO, PUBLIC_URL, RULES } from './config.ts'
+import { DEMO, PUBLIC_URL, RULES, env } from './config.ts'
 import { bus, changed, endSessions } from './bus.ts'
 import { COOKIE, Refused, gate, identify, inOffice, placeCheck, refuse } from './gate.ts'
 import { addEvent, channelName, optOut, people, newLink, sendLink, sendTo } from './gateway.ts'
@@ -157,11 +157,12 @@ export async function staffRoutes(app: FastifyInstance) {
       const events = await all(q, 'select id,channel,direction,at,title,body,simulated,delivery,delivery_note from events where lead_id=$1 order by at desc, id desc limit 100', [l.id])
       const consents = await all(q, 'select kind,granted,wording,proof,at from consents where lead_id=$1 order by at desc limit 10', [l.id])
       const call = await one(q, 'select id,started_at,ended_at from calls where lead_id=$1 and user_id=$2 and confirmed_at is null order by started_at desc limit 1', [l.id, r.user.id])
+      const wrote = live.whatsapp && !l.is_sample && !env.WHATSAPP_TEMPLATE ? await one(q, `select at + interval '23 hours 55 minutes' as until from events where lead_id=$1 and channel='whatsapp' and direction='in' and not simulated order by at desc limit 1`, [l.id]) ?? null : undefined
       const reveal = await one(q, `select id, (first_by is not null) as first, (declined_by is not null) as declined, coalesce(usable_until > now(), false) as usable, opened_at is not null as opened from reveals where lead_id=$1 and asked_by=$2 and asked_at > now()-interval '1 day' order by id desc limit 1`, [l.id, r.user.id])
       const agent = l.agent_id && (await one(sys, 'select name from agents where id=$1', [l.agent_id]))?.name
       const owner = l.owner_id && await one(q, 'select name from users where id=$1', [l.owner_id])
       return { ...card(l), intake: l.intake, city: l.city, languages: l.languages, source: l.source, agent: agent || null, email: l.email_mask, under18: l.under18, parentConsent: !!l.parent_consent_at, parentNote: l.parent_consent_at ? null : l.parent_note, ongoing: !!l.ongoing_consent_at, aiOk: await ai.allowed({ id: l.id }),
-        owner: owner?.name ?? null, allocation: l.allocation_reason, todo: nextStep(l, mode.uni), events, consents, openCall: call?.id ?? null, reveal: reveal ?? null, canContact: r.user.role !== 'manager' }
+        owner: owner?.name ?? null, allocation: l.allocation_reason, todo: nextStep(l, mode.uni), events, consents, openCall: call?.id ?? null, whatsappUntil: wrote === undefined ? undefined : wrote?.until ?? null, reveal: reveal ?? null, canContact: r.user.role !== 'manager' }
     })
   })
   app.post('/api/leads/:id/call', on(WORK), async r => {

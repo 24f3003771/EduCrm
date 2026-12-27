@@ -20,6 +20,8 @@ export const live = {
 export const canSend = { whatsapp: DEMO || live.whatsapp, sms: DEMO || live.sms, email: DEMO || live.email, webchat: true }
 /** Shown to the office admin, so a wrong password or an expired token is easy to spot. */
 export const health = { emailIn: live.email ? 'Connecting' : '', emailOut: live.email ? 'Connecting' : '', whatsapp: live.whatsapp ? 'Connecting' : '', phone: live.call ? 'Connecting' : '' }
+/** The number students can write to, as Meta gives it. Empty until Meta has answered. */
+export const whatsapp = { number: '' }
 const OTHER = 'Messages arrive for another number. Check the Phone number ID'
 const smtpPort = Number(env.MAIL_SMTP_PORT || 465)
 const mailer = live.email ? nodemailer.createTransport({ host: env.MAIL_SMTP_HOST || 'smtp.gmail.com', port: smtpPort, secure: smtpPort === 465, requireTLS: true,
@@ -38,8 +40,8 @@ const metaError = (code: unknown) => META_ERRORS[Number(code)] ?? `WhatsApp did 
 export async function checkProviders() {
   if (phone.callOn || phone.smsOn) await phone.check().then(() => { health.phone = 'Connected' }, e => { health.phone = e.message })
   if (mailer) await mailer.verify().then(() => { health.emailOut = 'Connected' }, (e: any) => { health.emailOut = e.code === 'EAUTH' ? 'Sign-in failed. Check the address and app password' : 'Cannot reach the mail server' })
-  if (live.whatsapp) await fetch(`${META}?fields=id`, { headers: { authorization: `Bearer ${env.WHATSAPP_TOKEN}` }, signal: AbortSignal.timeout(10e3) })
-    .then(async r => { health.whatsapp = r.ok ? otherNumber ? OTHER : 'Connected' : metaError(((await r.json().catch(() => null)) as any)?.error?.code) }, () => { health.whatsapp = 'Cannot reach Meta' })
+  if (live.whatsapp) await fetch(`${META}?fields=id,display_phone_number`, { headers: { authorization: `Bearer ${env.WHATSAPP_TOKEN}` }, signal: AbortSignal.timeout(10e3) })
+    .then(async r => { const b = await r.json().catch(() => null) as any; if (r.ok) whatsapp.number = String(b?.display_phone_number ?? '').replace(/\D/g, ''); health.whatsapp = r.ok ? otherNumber ? OTHER : 'Connected' : metaError(b?.error?.code) }, () => { health.whatsapp = 'Cannot reach Meta' })
 }
 
 // The demo phone. It keeps messages in memory only, found by the full number they were sent to.

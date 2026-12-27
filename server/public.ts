@@ -8,7 +8,7 @@ import { DEMO, RULES, env } from './config.ts'
 import { changed } from './bus.ts'
 import { Refused } from './gate.ts'
 import { addEvent, inquiry, NOTICE_VERSION, optOut, receipt, receive, SLOTS, WORDING, wordsFor, wrote } from './gateway.ts'
-import { canSend, demoOutbox, fakePayload, noteWhatsApp, parseReceipts, parseTelecom, parseWhatsApp, signature, signed } from './providers.ts'
+import { canSend, demoOutbox, fakePayload, noteWhatsApp, parseReceipts, parseTelecom, parseWhatsApp, signature, signed, whatsapp } from './providers.ts'
 import { maskPhone, normalEmail, normalPhone, redact } from './redact.ts'
 import * as ai from './ai.ts'
 import { chatAnswer, saveAnswer } from './aiwork.ts'
@@ -45,7 +45,7 @@ export const linkGiver = async (key: string) => (await one(sys, 'select u.name f
 export async function publicRoutes(app: FastifyInstance) {
   await publicDocuments(app); await publicAdmission(app); await publicPayments(app); await publicVisits(app); await publicAgents(app); await publicAds(app); await publicUniversities(app)
   app.get('/privacy', async (_r, reply) => reply.type('text/html; charset=utf-8').send(await privacyPage()))
-  app.get('/p/start', async () => ({ uni: (await settings()).fees !== 'own', demo: DEMO, college: (await settings()).college, sends: canSend.whatsapp || canSend.email, courses: (await all(sys, 'select name from courses where open order by array_position($1::text[],name), total_fee desc nulls last, name', [COURSES.map(c => c[0])])).map(c => c.name), wording: wordsFor((await settings()).college), hindi: wordsFor((await settings()).college, 'hi'), ai: (await ai.features()).chat }))
+  app.get('/p/start', async () => ({ uni: (await settings()).fees !== 'own', demo: DEMO, college: (await settings()).college, sends: canSend.whatsapp || canSend.email, whatsapp: whatsapp.number, courses: (await all(sys, 'select name from courses where open order by array_position($1::text[],name), total_fee desc nulls last, name', [COURSES.map(c => c[0])])).map(c => c.name), wording: wordsFor((await settings()).college), hindi: wordsFor((await settings()).college, 'hi'), ai: (await ai.features()).chat }))
   app.post('/p/inquiry', async r => {
     limit(r, 'inquiry', 30)
     const b = r.body as any, phone = normalPhone(String(b?.phone ?? '')), email = b?.email ? normalEmail(String(b.email)) : ''
