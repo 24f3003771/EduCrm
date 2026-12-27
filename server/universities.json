@@ -1,0 +1,1285 @@
+[
+ {
+  "slug": "aligarh-muslim-university",
+  "name": "Aligarh Muslim University",
+  "city": "Aligarh, Uttar Pradesh",
+  "status": "UGC-entitled for online programmes, 2026-27.",
+  "statusSource": "https://deb.ugc.ac.in/pdf/HomePageRecognitionDetail/140/140_upload_RecognitionDetails_20260922125253.pdf",
+  "intakes": "",
+  "site": "https://cdoeamu.ac.in/",
+  "programmes": [
+   {
+    "course": "MBA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹51,300 total",
+    "total": 51300,
+    "source": "https://cdoeamu.ac.in/course/master-of-business-administration-marketing",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "M.Com",
+    "length": "2 years (4 semesters)",
+    "fee": "₹23,300 total",
+    "total": 23300,
+    "source": "https://cdoeamu.ac.in/course/master-of-commerce-ol",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "MA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹21,300 total",
+    "total": 21300,
+    "source": "https://cdoeamu.ac.in/course/master-of-arts-economics",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "B.Com",
+    "length": "3 years (6 semesters)",
+    "fee": "₹28,800 total",
+    "total": 28800,
+    "source": "https://cdoeamu.ac.in/course/bachelor-of-commerce-ol",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹25,800 total",
+    "total": 25800,
+    "source": "https://cdoeamu.ac.in/course/bachelor-of-arts-economics",
+    "checked": "27 December 2026"
+   }
+  ]
+ },
+ {
+  "slug": "alliance-university",
+  "name": "Alliance University",
+  "city": "Bengaluru, Karnataka",
+  "status": "UGC-entitled for online programmes, 2026-27.",
+  "statusSource": "https://deb.ugc.ac.in/pdf/HomePageRecognitionDetail/140/140_upload_RecognitionDetails_20260922125253.pdf",
+  "intakes": "",
+  "site": "https://allianceonline.edu.in/",
+  "programmes": [
+   {
+    "course": "MBA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹1,74,000 total",
+    "total": 174000,
+    "source": "https://allianceonline.edu.in/mba/",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BBA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹1,39,000 total",
+    "total": 139000,
+    "source": "https://allianceonline.edu.in/bba/",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "B.Com",
+    "length": "4 years (8 semesters)",
+    "fee": "₹29,667 a year",
+    "total": 118668,
+    "source": "https://allianceonline.edu.in/bcom/",
+    "checked": "27 December 2026"
+   }
+  ]
+ },
+ {
+  "slug": "amity-university-rajasthan",
+  "name": "Amity University, Rajasthan",
+  "city": "Jaipur, Rajasthan",
+  "status": "UGC-entitled for online programmes, 2026-27.",
+  "statusSource": "https://deb.ugc.ac.in/pdf/HomePageRecognitionDetail/140/140_upload_RecognitionDetails_20260922125253.pdf",
+  "intakes": "",
+  "site": "https://amityonline.com/",
+  "programmes": [
+   {
+    "course": "MA",
+    "length": "Ask the university",
+    "fee": null,
+    "total": null,
+    "source": "https://www.amity.edu/jaipur/cdoe.aspx",
+    "checked": null
+   },
+   {
+    "course": "B.Com",
+    "length": "3 years (6 semesters)",
+    "fee": "₹1,75,000 total",
+    "total": 175000,
+    "source": "https://amityonline.com/bachelor-of-commerce-honours",
+    "checked": "27 December 2026"
+   }
+  ]
+ },
+ {
+  "slug": "amity-university-uttar-pradesh",
+  "name": "Amity University, Uttar Pradesh",
+  "city": "Noida, Uttar Pradesh",
+  "status": "UGC-entitled for online programmes, 2026-27.",
+  "statusSource": "https://deb.ugc.ac.in/pdf/HomePageRecognitionDetail/140/140_upload_RecognitionDetails_20260922125253.pdf",
+  "intakes": "January and July",
+  "site": "https://amityonline.com/",
+  "programmes": [
+   {
+    "course": "MBA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹2,25,000 total",
+    "total": 225000,
+    "source": "https://amityonline.com/master-of-business-administration-online",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "MCA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹1,99,000 total",
+    "total": 199000,
+    "source": "https://amityonline.com/master-of-computer-applications-online",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "M.Com",
+    "length": "2 years (4 semesters)",
+    "fee": "₹1,50,000 total",
+    "total": 150000,
+    "source": "https://amityonline.com/master-of-commerce-financial-management-online",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "MA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹1,50,000 total",
+    "total": 150000,
+    "source": "https://amityonline.com/ma-public-policy",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BBA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹1,99,000 total",
+    "total": 199000,
+    "source": "https://amityonline.com/bachelor-of-business-administration-online",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BCA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹1,75,000 total",
+    "total": 175000,
+    "source": "https://amityonline.com/bachelor-of-computer-applications-online",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "B.Com",
+    "length": "3 years (6 semesters)",
+    "fee": "₹1,15,000 total",
+    "total": 115000,
+    "source": "https://amityonline.com/bachelor-of-commerce-online",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹1,15,000 total",
+    "total": 115000,
+    "source": "https://amityonline.com/bachelor-of-arts-online",
+    "checked": "27 December 2026"
+   }
+  ]
+ },
+ {
+  "slug": "amrita-vishwa-vidyapeetham",
+  "name": "Amrita Vishwa Vidyapeetham",
+  "city": "Coimbatore, Tamil Nadu",
+  "status": "UGC-entitled for online programmes, 2026-27.",
+  "statusSource": "https://deb.ugc.ac.in/pdf/HomePageRecognitionDetail/140/140_upload_RecognitionDetails_20260922125253.pdf",
+  "intakes": "",
+  "site": "https://onlineamrita.com/",
+  "programmes": [
+   {
+    "course": "MBA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹1,76,000 total",
+    "total": 176000,
+    "source": "https://onlineamrita.com/program/online-mba/",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "MCA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹1,40,000 total",
+    "total": 140000,
+    "source": "https://onlineamrita.com/program/master-of-computer-applications/",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "M.Com",
+    "length": "2 years (4 semesters)",
+    "fee": "₹90,000 total",
+    "total": 90000,
+    "source": "https://onlineamrita.com/program/master-of-commerce-mcom-online/",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BBA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹1,41,000 total",
+    "total": 141000,
+    "source": "https://onlineamrita.com/program/bachelor-of-business-administration/",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BCA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹1,41,000 total",
+    "total": 141000,
+    "source": "https://onlineamrita.com/program/online-bca-course-bachelor-of-computer-applications/",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "B.Com",
+    "length": "3 years (6 semesters)",
+    "fee": "₹1,20,000 total",
+    "total": 120000,
+    "source": "https://onlineamrita.com/program/bachelor-of-commerce-bcom-online/",
+    "checked": "27 December 2026"
+   }
+  ]
+ },
+ {
+  "slug": "andhra-university",
+  "name": "Andhra University",
+  "city": "Visakhapatnam, Andhra Pradesh",
+  "status": "UGC-entitled for online programmes, 2026-27.",
+  "statusSource": "https://deb.ugc.ac.in/pdf/HomePageRecognitionDetail/140/140_upload_RecognitionDetails_20260922125253.pdf",
+  "intakes": "",
+  "site": "https://onlineausde.andhrauniversity.edu.in/",
+  "programmes": [
+   {
+    "course": "MBA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹62,200 total",
+    "total": 62200,
+    "source": "https://onlineausde.andhrauniversity.edu.in/programme-detail/mba",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "MCA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹76,200 total",
+    "total": 76200,
+    "source": "https://onlineausde.andhrauniversity.edu.in/programme-detail/mca",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "MA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹57,500 total",
+    "total": 57500,
+    "source": "https://onlineausde.andhrauniversity.edu.in/programme-detail/ma-sociology",
+    "checked": "27 December 2026"
+   }
+  ]
+ },
+ {
+  "slug": "arka-jain-university",
+  "name": "ARKA Jain University",
+  "city": "Gamharia, Seraikela Kharsawan, Jharkhand",
+  "status": "UGC-recognised for online programmes, 2026-27.",
+  "statusSource": "https://deb.ugc.ac.in/pdf/HomePageRecognitionDetail/140/140_upload_RecognitionDetails_20260922125223.pdf",
+  "intakes": "",
+  "site": "https://onlineaju.ac.in/",
+  "programmes": [
+   {
+    "course": "MBA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹1,00,000 total",
+    "total": 100000,
+    "source": "https://onlineaju.ac.in/mba/",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "MCA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹1,00,000 total",
+    "total": 100000,
+    "source": "https://onlineaju.ac.in/mca/",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BBA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹1,05,000 total",
+    "total": 105000,
+    "source": "https://onlineaju.ac.in/bba/",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BCA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹1,05,000 total",
+    "total": 105000,
+    "source": "https://onlineaju.ac.in/bca/",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "B.Com",
+    "length": "3 years (6 semesters)",
+    "fee": "₹1,05,000 total",
+    "total": 105000,
+    "source": "https://onlineaju.ac.in/bcom/",
+    "checked": "27 December 2026"
+   }
+  ]
+ },
+ {
+  "slug": "bharati-vidyapeeth",
+  "name": "Bharati Vidyapeeth (Deemed to be University)",
+  "city": "Pune, Maharashtra",
+  "status": "UGC-entitled for online programmes, 2026-27.",
+  "statusSource": "https://deb.ugc.ac.in/pdf/HomePageRecognitionDetail/140/140_upload_RecognitionDetails_20260922125253.pdf",
+  "intakes": "January and July",
+  "site": "https://bharatividyapeethonline.com/",
+  "programmes": [
+   {
+    "course": "MBA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹1,76,000 total",
+    "total": 176000,
+    "source": "https://bharatividyapeethonline.com/admission-procedure/",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "MCA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹1,46,000 total",
+    "total": 146000,
+    "source": "https://bharatividyapeethonline.com/admission-procedure/",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BBA",
+    "length": "3 years",
+    "fee": "₹1,29,000 total",
+    "total": 129000,
+    "source": "https://bharatividyapeethonline.com/admission-procedure/",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BCA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹1,29,000 total",
+    "total": 129000,
+    "source": "https://bharatividyapeethonline.com/admission-procedure/",
+    "checked": "27 December 2026"
+   }
+  ]
+ },
+ {
+  "slug": "ccs-university-meerut",
+  "name": "Choudhary Charan Singh University, Meerut",
+  "city": "Meerut, Uttar Pradesh",
+  "status": "UGC-entitled for online programmes, 2026-27.",
+  "statusSource": "https://deb.ugc.ac.in/pdf/HomePageRecognitionDetail/140/140_upload_RecognitionDetails_20260922125253.pdf",
+  "intakes": "",
+  "site": "https://www.ccsuniversitycdoe.com/",
+  "programmes": [
+   {
+    "course": "MBA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹54,200 total",
+    "total": 54200,
+    "source": "https://www.ccsuniversitycdoe.com/mba-ol.html",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "MCA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹62,200 total",
+    "total": 62200,
+    "source": "https://www.ccsuniversitycdoe.com/masters-computer-applications-ol.html",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "M.Com",
+    "length": "2 years (4 semesters)",
+    "fee": "₹32,200 total",
+    "total": 32200,
+    "source": "https://www.ccsuniversitycdoe.com/masters-commerce-ol.html",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "MA",
+    "length": "2 years",
+    "fee": "₹28,200 total",
+    "total": 28200,
+    "source": "https://www.ccsuniversitycdoe.com/masters-political-science-ol.html",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BBA",
+    "length": "3 years",
+    "fee": "₹69,200 total",
+    "total": 69200,
+    "source": "https://www.ccsuniversitycdoe.com/bba-ol.html",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BA",
+    "length": "3 years",
+    "fee": "₹36,200 total",
+    "total": 36200,
+    "source": "https://www.ccsuniversitycdoe.com/bachelor-of-arts-ol.html",
+    "checked": "27 December 2026"
+   }
+  ]
+ },
+ {
+  "slug": "chandigarh-university",
+  "name": "Chandigarh University",
+  "city": "Mohali, Punjab",
+  "status": "UGC-entitled for online programmes, 2026-27.",
+  "statusSource": "https://deb.ugc.ac.in/pdf/HomePageRecognitionDetail/140/140_upload_RecognitionDetails_20260922125253.pdf",
+  "intakes": "",
+  "site": "https://www.onlinecu.in/",
+  "programmes": [
+   {
+    "course": "MBA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹2,33,500 total · with one value-added certificate",
+    "total": 233500,
+    "source": "https://www.onlinecu.in/online-mba.php",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "MCA",
+    "length": "2 years (4 semesters)",
+    "fee": null,
+    "total": null,
+    "source": "https://www.onlinecu.in/online-mca.php",
+    "checked": null
+   },
+   {
+    "course": "MA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹1,05,000 total · MA English or Economics",
+    "total": 105000,
+    "source": "https://www.onlinecu.in/ma-english.php",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BBA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹1,84,998 total · with one value-added certificate",
+    "total": 184998,
+    "source": "https://www.onlinecu.in/online-bba.php",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BCA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹1,86,000 total · with one value-added certificate",
+    "total": 186000,
+    "source": "https://www.onlinecu.in/online-bca.php",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹1,84,002 total",
+    "total": 184002,
+    "source": "https://www.onlinecu.in/ba-journalism-and-mass-communication.php",
+    "checked": "27 December 2026"
+   }
+  ]
+ },
+ {
+  "slug": "christ-university",
+  "name": "CHRIST (Deemed to be University)",
+  "city": "Bengaluru, Karnataka",
+  "status": "UGC-entitled for online programmes, 2026-27.",
+  "statusSource": "https://deb.ugc.ac.in/pdf/HomePageRecognitionDetail/140/140_upload_RecognitionDetails_20260922125253.pdf",
+  "intakes": "",
+  "site": "https://online.christuniversity.in/",
+  "programmes": [
+   {
+    "course": "MCA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹2,30,000 total",
+    "total": 230000,
+    "source": "https://online.christuniversity.in/courses/Ng==",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "M.Com",
+    "length": "2 years (4 semesters)",
+    "fee": "₹1,00,000 total",
+    "total": 100000,
+    "source": "https://online.christuniversity.in/courses/OQ==",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "MA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹45,000 for the first year · MA Applied Economics",
+    "total": null,
+    "source": "https://online.christuniversity.in/courses/Mw==",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BBA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹3,00,000 total",
+    "total": 300000,
+    "source": "https://online.christuniversity.in/courses/MTA=",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BCA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹1,75,000 total",
+    "total": 175000,
+    "source": "https://online.christuniversity.in/courses/Mg==",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "B.Com",
+    "length": "3 years (6 semesters)",
+    "fee": "₹1,60,000 total",
+    "total": 160000,
+    "source": "https://online.christuniversity.in/courses/MQ==",
+    "checked": "27 December 2026"
+   }
+  ]
+ },
+ {
+  "slug": "dayananda-sagar-university",
+  "name": "Dayananda Sagar University",
+  "city": "Bengaluru, Karnataka",
+  "status": "UGC-entitled for online programmes, 2026-27.",
+  "statusSource": "https://deb.ugc.ac.in/pdf/HomePageRecognitionDetail/140/140_upload_RecognitionDetails_20260922125253.pdf",
+  "intakes": "",
+  "site": "https://dsuonline.com/",
+  "programmes": [
+   {
+    "course": "MBA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹1,30,000 total",
+    "total": 130000,
+    "source": "https://dsuonline.com/online-mba",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "MCA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹1,30,000 total",
+    "total": 130000,
+    "source": "https://dsuonline.com/online-mca",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BBA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹1,30,000 total",
+    "total": 130000,
+    "source": "https://dsuonline.com/online-bba",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BCA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹1,30,000 total",
+    "total": 130000,
+    "source": "https://dsuonline.com/online-bca",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "B.Com",
+    "length": "3 years (6 semesters)",
+    "fee": "₹1,30,000 total",
+    "total": 130000,
+    "source": "https://dsuonline.com/online-bcom",
+    "checked": "27 December 2026"
+   }
+  ]
+ },
+ {
+  "slug": "dr-bhimrao-ambedkar-university-agra",
+  "name": "Dr. Bhimrao Ambedkar University, Agra",
+  "city": "Agra, Uttar Pradesh",
+  "status": "UGC-entitled for online programmes, 2026-27.",
+  "statusSource": "https://deb.ugc.ac.in/pdf/HomePageRecognitionDetail/140/140_upload_RecognitionDetails_20260922125253.pdf",
+  "intakes": "January (admissions open for the January 2027 intake)",
+  "site": "https://www.dbrauagracdoe.com/",
+  "programmes": [
+   {
+    "course": "MBA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹48,500 total",
+    "total": 48500,
+    "source": "https://www.dbrauagracdoe.com/online-mba.html",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "MCA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹54,500 total",
+    "total": 54500,
+    "source": "https://www.dbrauagracdoe.com/online-mca.html",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "M.Com",
+    "length": "2 years (4 semesters)",
+    "fee": "₹24,500 total",
+    "total": 24500,
+    "source": "https://www.dbrauagracdoe.com/online-mcom.html",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "MA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹24,500 total",
+    "total": 24500,
+    "source": "https://www.dbrauagracdoe.com/online-ma-sociology.html",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BBA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹54,500 total",
+    "total": 54500,
+    "source": "https://www.dbrauagracdoe.com/online-bba.html",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BCA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹63,500 total",
+    "total": 63500,
+    "source": "https://www.dbrauagracdoe.com/online-bca.html",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "B.Com",
+    "length": "3 years (6 semesters)",
+    "fee": "₹27,500 total",
+    "total": 27500,
+    "source": "https://www.dbrauagracdoe.com/online-bcom.html",
+    "checked": "27 December 2026"
+   }
+  ]
+ },
+ {
+  "slug": "galgotias-university",
+  "name": "Galgotias University",
+  "city": "Greater Noida, Uttar Pradesh",
+  "status": "UGC-entitled for online programmes, 2026-27.",
+  "statusSource": "https://deb.ugc.ac.in/pdf/HomePageRecognitionDetail/140/140_upload_RecognitionDetails_20260922125253.pdf",
+  "intakes": "",
+  "site": "https://galgotiasonline.edu.in/",
+  "programmes": [
+   {
+    "course": "MBA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹80,200 total",
+    "total": 80200,
+    "source": "https://galgotiasonline.edu.in/online-mba-programs-india.php",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "MCA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹84,200 total",
+    "total": 84200,
+    "source": "https://galgotiasonline.edu.in/online-mca-programs-india.php",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "M.Com",
+    "length": "2 years (4 semesters)",
+    "fee": "₹50,200 total",
+    "total": 50200,
+    "source": "https://galgotiasonline.edu.in/online-mcom-courses-india.php",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "MA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹40,200 total",
+    "total": 40200,
+    "source": "https://galgotiasonline.edu.in/online-ma-economics-degree-india.php",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BBA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹77,200 total",
+    "total": 77200,
+    "source": "https://galgotiasonline.edu.in/online-bba-programs-india.php",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BCA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹83,200 total",
+    "total": 83200,
+    "source": "https://galgotiasonline.edu.in/online-bca-programs-india.php",
+    "checked": "27 December 2026"
+   }
+  ]
+ },
+ {
+  "slug": "gla-university",
+  "name": "G.L.A. University",
+  "city": "Mathura, Uttar Pradesh",
+  "status": "UGC-entitled for online programmes, 2026-27.",
+  "statusSource": "https://deb.ugc.ac.in/pdf/HomePageRecognitionDetail/140/140_upload_RecognitionDetails_20260922125253.pdf",
+  "intakes": "January and July",
+  "site": "https://glaonline.com/",
+  "programmes": [
+   {
+    "course": "MBA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹97,000 total",
+    "total": 97000,
+    "source": "https://glaonline.com/admission/fee-structure",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "MCA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹86,000 total",
+    "total": 86000,
+    "source": "https://glaonline.com/admission/fee-structure",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BBA",
+    "length": "3 years",
+    "fee": "₹88,500 total",
+    "total": 88500,
+    "source": "https://glaonline.com/admission/fee-structure",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BCA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹88,500 total",
+    "total": 88500,
+    "source": "https://glaonline.com/admission/fee-structure",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "B.Com",
+    "length": "3 years",
+    "fee": "₹60,000 total",
+    "total": 60000,
+    "source": "https://glaonline.com/admission/fee-structure",
+    "checked": "27 December 2026"
+   }
+  ]
+ },
+ {
+  "slug": "jain-university",
+  "name": "JAIN (Deemed-to-be University)",
+  "city": "Bengaluru, Karnataka",
+  "status": "UGC-entitled for online programmes, 2026-27.",
+  "statusSource": "https://deb.ugc.ac.in/pdf/HomePageRecognitionDetail/140/140_upload_RecognitionDetails_20260922125253.pdf",
+  "intakes": "",
+  "site": "https://onlinejain.com/",
+  "programmes": [
+   {
+    "course": "MBA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹1,60,000 total · Finance, Marketing, HR or General Management; registration and exam fees extra",
+    "total": 160000,
+    "source": "https://onlinejain.com/fees",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "MCA",
+    "length": "2 years",
+    "fee": "₹1,30,000 total · Computer Science and IT; registration and exam fees extra",
+    "total": 130000,
+    "source": "https://onlinejain.com/online-mca",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "M.Com",
+    "length": "2 years",
+    "fee": "₹1,25,000 total · Accounting and Finance; registration and exam fees extra",
+    "total": 125000,
+    "source": "https://onlinejain.com/online-mcom",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "MA",
+    "length": "2 years",
+    "fee": "₹15,000 total · MA Jainology, Comparative Religion and Philosophy, the whole programme paid once; registration and exam fees extra",
+    "total": 15000,
+    "source": "https://onlinejain.com/online-ma/jainology-comparative-religions-philosophy",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BBA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹1,50,000 total · Digital Marketing; registration and exam fees extra",
+    "total": 150000,
+    "source": "https://onlinejain.com/online-bba/digital-marketing",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BCA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹1,20,000 total · Computer Science and IT; registration and exam fees extra",
+    "total": 120000,
+    "source": "https://onlinejain.com/online-bca",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "B.Com",
+    "length": "3 years",
+    "fee": "₹1,20,000 total · Accounting and Finance; registration and exam fees extra",
+    "total": 120000,
+    "source": "https://onlinejain.com/online-bcom",
+    "checked": "27 December 2026"
+   }
+  ]
+ },
+ {
+  "slug": "jamia-hamdard",
+  "name": "Jamia Hamdard",
+  "city": "New Delhi, Delhi",
+  "status": "UGC-entitled for online programmes, 2026-27.",
+  "statusSource": "https://deb.ugc.ac.in/pdf/HomePageRecognitionDetail/140/140_upload_RecognitionDetails_20260922125253.pdf",
+  "intakes": "",
+  "site": "https://www.jamiahamdard.ac.in/CDOE/CDOE.htm",
+  "programmes": [
+   {
+    "course": "MBA",
+    "length": "2 years (4 semesters)",
+    "fee": null,
+    "total": null,
+    "source": "https://www.jamiahamdard.ac.in/uploads/files/Details_of_ODL_and_Online_Programmes_of_CDOE,_JH_2026.pdf",
+    "checked": null
+   },
+   {
+    "course": "MCA",
+    "length": "2 years (4 semesters)",
+    "fee": null,
+    "total": null,
+    "source": "https://www.jamiahamdard.ac.in/uploads/files/Details_of_ODL_and_Online_Programmes_of_CDOE,_JH_2026.pdf",
+    "checked": null
+   },
+   {
+    "course": "MA",
+    "length": "2 years (4 semesters)",
+    "fee": null,
+    "total": null,
+    "source": "https://www.jamiahamdard.ac.in/uploads/files/Details_of_ODL_and_Online_Programmes_of_CDOE,_JH_2026.pdf",
+    "checked": null
+   },
+   {
+    "course": "BBA",
+    "length": "3 years (6 semesters)",
+    "fee": null,
+    "total": null,
+    "source": "https://www.jamiahamdard.ac.in/uploads/files/Details_of_ODL_and_Online_Programmes_of_CDOE,_JH_2026.pdf",
+    "checked": null
+   },
+   {
+    "course": "BCA",
+    "length": "3 years (6 semesters)",
+    "fee": null,
+    "total": null,
+    "source": "https://www.jamiahamdard.ac.in/uploads/files/Details_of_ODL_and_Online_Programmes_of_CDOE,_JH_2026.pdf",
+    "checked": null
+   }
+  ]
+ },
+ {
+  "slug": "jaypee-jiit",
+  "name": "Jaypee Institute of Information Technology",
+  "city": "Noida, Uttar Pradesh",
+  "status": "UGC-recognised for online programmes, 2026-27.",
+  "statusSource": "https://deb.ugc.ac.in/pdf/HomePageRecognitionDetail/140/140_upload_RecognitionDetails_20260922125223.pdf",
+  "intakes": "January and July",
+  "site": "https://www.jiitonline.com/",
+  "programmes": [
+   {
+    "course": "MBA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹1,75,000 total",
+    "total": 175000,
+    "source": "https://www.jiitonline.com/academics/online-mba-programs/",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "MCA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹99,996 total",
+    "total": 99996,
+    "source": "https://www.jiitonline.com/academics/online-mca-programs/",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BBA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹1,39,000 total",
+    "total": 139000,
+    "source": "https://www.jiitonline.com/academics/online-bba-programs/",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BCA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹1,19,998 total",
+    "total": 119998,
+    "source": "https://www.jiitonline.com/academics/online-bca-programs/",
+    "checked": "27 December 2026"
+   }
+  ]
+ },
+ {
+  "slug": "lovely-professional-university",
+  "name": "Lovely Professional University",
+  "city": "Phagwara, Punjab",
+  "status": "UGC-entitled for online programmes, 2026-27.",
+  "statusSource": "https://deb.ugc.ac.in/pdf/HomePageRecognitionDetail/140/140_upload_RecognitionDetails_20260922125253.pdf",
+  "intakes": "A new batch starts every six months.",
+  "site": "https://www.lpuonline.com/",
+  "programmes": [
+   {
+    "course": "MBA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹50,000 a semester · includes the exam fee; registration fee extra",
+    "total": 200000,
+    "source": "https://www.lpuonline.com/online-mba-course",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "MCA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹40,000 a semester · includes the exam fee; registration fee extra",
+    "total": 160000,
+    "source": "https://www.lpuonline.com/master-of-computer-application",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "M.Com",
+    "length": "2 years (4 semesters)",
+    "fee": "₹25,000 a semester · includes the exam fee; registration fee extra",
+    "total": 100000,
+    "source": "https://www.lpuonline.com/m-com-course-online",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "MA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹20,000 a semester · MA English; includes the exam fee; registration fee extra",
+    "total": 80000,
+    "source": "https://www.lpuonline.com/ma-english-course-online",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BBA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹25,000 a semester · includes the exam fee; registration fee extra",
+    "total": 150000,
+    "source": "https://www.lpuonline.com/bachelor-of-business-administration-course-online",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BCA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹25,000 a semester · includes the exam fee; registration fee extra",
+    "total": 150000,
+    "source": "https://www.lpuonline.com/bachelor-of-computer-application-course-online",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹20,000 a semester · includes the exam fee; registration fee extra",
+    "total": 120000,
+    "source": "https://www.lpuonline.com/bachelor-of-arts-course-online",
+    "checked": "27 December 2026"
+   }
+  ]
+ },
+ {
+  "slug": "mizoram-university",
+  "name": "Mizoram University",
+  "city": "Aizawl, Mizoram",
+  "status": "UGC-entitled for online programmes, 2026-27.",
+  "statusSource": "https://deb.ugc.ac.in/pdf/HomePageRecognitionDetail/140/140_upload_RecognitionDetails_20260922125253.pdf",
+  "intakes": "",
+  "site": "https://www.mzuonline.in/",
+  "programmes": [
+   {
+    "course": "MBA",
+    "length": "2 years (4 semesters)",
+    "fee": null,
+    "total": null,
+    "source": "https://www.mzuonline.in/online-master-degree.html",
+    "checked": null
+   },
+   {
+    "course": "MA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹37,690 total",
+    "total": 37690,
+    "source": "https://www.mzuonline.in/ma-sociology.html",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BBA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹55,860 total",
+    "total": 55860,
+    "source": "https://www.mzuonline.in/bba.html",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "B.Com",
+    "length": "3 years (6 semesters)",
+    "fee": "₹46,230 total",
+    "total": 46230,
+    "source": "https://www.mzuonline.in/bcom.html",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹46,230 total",
+    "total": 46230,
+    "source": "https://www.mzuonline.in/ba-education.html",
+    "checked": "27 December 2026"
+   }
+  ]
+ },
+ {
+  "slug": "nmims",
+  "name": "SVKM's Narsee Monjee Institute of Management Studies (NMIMS)",
+  "city": "Mumbai, Maharashtra",
+  "status": "UGC-entitled for online programmes, 2026-27.",
+  "statusSource": "https://deb.ugc.ac.in/pdf/HomePageRecognitionDetail/140/140_upload_RecognitionDetails_20260922125253.pdf",
+  "intakes": "January and July",
+  "site": "https://online.nmims.edu/",
+  "programmes": [
+   {
+    "course": "MBA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹1,05,000 a year",
+    "total": 210000,
+    "source": "https://online.nmims.edu/programs/hub/mba-online",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BBA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹47,000 a year",
+    "total": 141000,
+    "source": "https://online.nmims.edu/programs/hub/bachelors-program",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "B.Com",
+    "length": "3 years (6 semesters)",
+    "fee": "₹33,000 a year",
+    "total": 99000,
+    "source": "https://online.nmims.edu/programs/hub/bachelors-program",
+    "checked": "27 December 2026"
+   }
+  ]
+ },
+ {
+  "slug": "shoolini-university",
+  "name": "Shoolini University of Biotechnology and Management Sciences",
+  "city": "Solan, Himachal Pradesh",
+  "status": "UGC-entitled for online programmes, 2026-27.",
+  "statusSource": "https://deb.ugc.ac.in/pdf/HomePageRecognitionDetail/140/140_upload_RecognitionDetails_20260922125253.pdf",
+  "intakes": "",
+  "site": "https://shoolini.online/",
+  "programmes": [
+   {
+    "course": "MBA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹2,00,000 total · application fee extra",
+    "total": 200000,
+    "source": "https://shoolini.online/mba.php",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "MCA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹2,00,000 total · application fee extra",
+    "total": 200000,
+    "source": "https://shoolini.online/mca.php",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "MA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹84,000 total · MA English; application fee extra",
+    "total": 84000,
+    "source": "https://shoolini.online/ma_eng.php",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BBA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹1,35,000 total · application fee extra",
+    "total": 135000,
+    "source": "https://shoolini.online/bba.php",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BCA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹1,35,000 total · application fee extra",
+    "total": 135000,
+    "source": "https://shoolini.online/bca.php",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "B.Com",
+    "length": "3 years (6 semesters)",
+    "fee": "₹1,20,000 total · B.Com (Hons); application fee extra",
+    "total": 120000,
+    "source": "https://shoolini.online/bcom.php",
+    "checked": "27 December 2026"
+   }
+  ]
+ },
+ {
+  "slug": "upes",
+  "name": "University of Petroleum and Energy Studies (UPES)",
+  "city": "Dehradun, Uttarakhand",
+  "status": "UGC-entitled for online programmes, 2026-27.",
+  "statusSource": "https://deb.ugc.ac.in/pdf/HomePageRecognitionDetail/140/140_upload_RecognitionDetails_20260922125253.pdf",
+  "intakes": "January and July",
+  "site": "https://upesonline.ac.in/",
+  "programmes": [
+   {
+    "course": "MBA",
+    "length": "2 years (4 semesters)",
+    "fee": null,
+    "total": null,
+    "source": "https://upesonline.ac.in/online-mba-finance-management",
+    "checked": null
+   },
+   {
+    "course": "MCA",
+    "length": "2 years (4 semesters)",
+    "fee": null,
+    "total": null,
+    "source": "https://upesonline.ac.in/online-mca-with-data-science",
+    "checked": null
+   },
+   {
+    "course": "BBA",
+    "length": "3 years (6 semesters)",
+    "fee": null,
+    "total": null,
+    "source": "https://upesonline.ac.in/online-bba-finance-management",
+    "checked": null
+   },
+   {
+    "course": "BCA",
+    "length": "3 years (6 semesters)",
+    "fee": null,
+    "total": null,
+    "source": "https://upesonline.ac.in/online-bca-with-data-science",
+    "checked": null
+   },
+   {
+    "course": "B.Com",
+    "length": "4 years (8 semesters)",
+    "fee": null,
+    "total": null,
+    "source": "https://upesonline.ac.in/online-bcom-banking-and-insurance",
+    "checked": null
+   }
+  ]
+ },
+ {
+  "slug": "uttaranchal-university",
+  "name": "Uttaranchal University",
+  "city": "Dehradun, Uttarakhand",
+  "status": "UGC-entitled for online programmes, 2026-27.",
+  "statusSource": "https://deb.ugc.ac.in/pdf/HomePageRecognitionDetail/140/140_upload_RecognitionDetails_20260922125253.pdf",
+  "intakes": "",
+  "site": "https://www.onlineuu.in/",
+  "programmes": [
+   {
+    "course": "MBA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹1,48,000 total",
+    "total": 148000,
+    "source": "https://www.onlineuu.in/mba.php",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "MCA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹1,20,000 total",
+    "total": 120000,
+    "source": "https://www.onlineuu.in/mca.php",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BBA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹1,20,000 total",
+    "total": 120000,
+    "source": "https://www.onlineuu.in/bba.php",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BCA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹1,20,000 total",
+    "total": 120000,
+    "source": "https://www.onlineuu.in/bca.php",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "BA",
+    "length": "3 years (6 semesters)",
+    "fee": "₹75,000 total",
+    "total": 75000,
+    "source": "https://www.onlineuu.in/ba.php",
+    "checked": "27 December 2026"
+   }
+  ]
+ },
+ {
+  "slug": "vit",
+  "name": "Vellore Institute of Technology (VIT)",
+  "city": "Vellore, Tamil Nadu",
+  "status": "UGC-entitled for online programmes, 2026-27.",
+  "statusSource": "https://deb.ugc.ac.in/pdf/HomePageRecognitionDetail/140/140_upload_RecognitionDetails_20260922125253.pdf",
+  "intakes": "",
+  "site": "https://vitonline.in/",
+  "programmes": [
+   {
+    "course": "MBA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹1,80,000 total · application fee extra",
+    "total": 180000,
+    "source": "https://registration.vitonline.in/master_of_business_administration",
+    "checked": "27 December 2026"
+   },
+   {
+    "course": "MCA",
+    "length": "2 years (4 semesters)",
+    "fee": "₹1,60,000 total · application fee extra",
+    "total": 160000,
+    "source": "https://registration.vitonline.in/master_of_computer_application",
+    "checked": "27 December 2026"
+   }
+  ]
+ }
+]
