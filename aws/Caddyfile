@@ -1,0 +1,49 @@
+# The web door on AWS. Certificates come from Let's Encrypt and renew by themselves.
+{
+	admin off
+	email {$ACME_EMAIL}
+	servers {
+		# Browsers cannot show a device certificate over HTTP/3.
+		protocols h1 h2
+	}
+}
+
+(headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+		-Server
+	}
+}
+
+# Staff. A certificate is checked if one is sent. The app refuses and LOGS everyone without a registered one.
+{$STAFF_DOMAIN} {
+	tls {
+		client_auth {
+			mode verify_if_given
+			trust_pool file /tls/device-ca.crt
+		}
+	}
+	import headers
+	header Permissions-Policy "camera=(self), microphone=(self), display-capture=(), geolocation=()"
+	reverse_proxy app:3000 {
+		# These replace anything the browser tries to send under the same names.
+		header_up X-Device-Fingerprint "{http.request.tls.client.fingerprint}"
+		header_up X-Client-Ip "{http.request.remote.host}"
+		flush_interval -1
+	}
+}
+
+# Students and providers. The demo phone is never on the internet.
+{$STUDENT_DOMAIN} {
+	@demo path /p/demo /p/demo/* /demo-phone /demo-phone/*
+	respond @demo 404
+	import headers
+	reverse_proxy app:3001 {
+		header_up X-Client-Ip "{http.request.remote.host}"
+		header_up -X-Device-Fingerprint
+	}
+}

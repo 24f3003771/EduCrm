@@ -1,0 +1,174 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: EduCRM on one server. No SSH, encrypted disks, backups in a separate bucket.
+Parameters:
+  AmiId: { Type: AWS::EC2::Image::Id, Description: "Ubuntu 24.04 for ARM. A fixed value, so that a later update never replaces the server." }
+  InstanceType: { Type: String, Default: t4g.small, AllowedValues: [t4g.small, t4g.medium, t4g.large] }
+  DataGiB: { Type: Number, Default: 20, MinValue: 20, MaxValue: 500 }
+  AlertEmail: { Type: String, AllowedPattern: "[^@ ]+@[^@ ]+[.][^@ ]+" }
+  BudgetUsd: { Type: Number, Default: 30, Description: "Email a warning when the month heads past this many US dollars" }
+Resources:
+  Vpc:
+    Type: AWS::EC2::VPC
+    Properties: { CidrBlock: 10.20.0.0/24, EnableDnsHostnames: true, Tags: [{ Key: Name, Value: !Ref "AWS::StackName" }] }
+  Gateway: { Type: AWS::EC2::InternetGateway }
+  GatewayLink: { Type: AWS::EC2::VPCGatewayAttachment, Properties: { VpcId: !Ref Vpc, InternetGatewayId: !Ref Gateway } }
+  Subnet:
+    Type: AWS::EC2::Subnet
+    Properties: { VpcId: !Ref Vpc, CidrBlock: 10.20.0.0/25, AvailabilityZone: !Select [0, !GetAZs ""] }
+  Routes: { Type: AWS::EC2::RouteTable, Properties: { VpcId: !Ref Vpc } }
+  Internet:
+    Type: AWS::EC2::Route
+    DependsOn: GatewayLink
+    Properties: { RouteTableId: !Ref Routes, DestinationCidrBlock: 0.0.0.0/0, GatewayId: !Ref Gateway }
+  SubnetRoutes: { Type: AWS::EC2::SubnetRouteTableAssociation, Properties: { SubnetId: !Ref Subnet, RouteTableId: !Ref Routes } }
+  Firewall:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Web only. The server is managed through Session Manager, so there is no SSH port.
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0, Description: HTTPS }
+        - { IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0, Description: Certificate checks and the move to HTTPS }
+
+  # Backups: every version is kept, and the server cannot delete any.
+  Backups:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      VersioningConfiguration: { Status: Enabled }
+      BucketEncryption: { ServerSideEncryptionConfiguration: [{ ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 } }] }
+      PublicAccessBlockConfiguration: { BlockPublicAcls: true, BlockPublicPolicy: true, IgnorePublicAcls: true, RestrictPublicBuckets: true }
+      LifecycleConfiguration:
+        Rules:
+          - { Id: old-backups, Status: Enabled, Prefix: backups/, ExpirationInDays: 90, NoncurrentVersionExpiration: { NoncurrentDays: 30 } }
+          - { Id: old-log-copies, Status: Enabled, Prefix: anchors/, NoncurrentVersionExpiration: { NoncurrentDays: 365 } }
+  # New versions of EduCRM on the way in, device files on the way out. Device files vanish after a day.
+  Files:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketEncryption: { ServerSideEncryptionConfiguration: [{ ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 } }] }
+      PublicAccessBlockConfiguration: { BlockPublicAcls: true, BlockPublicPolicy: true, IgnorePublicAcls: true, RestrictPublicBuckets: true }
+      LifecycleConfiguration:
+        Rules:
+          - { Id: handout, Status: Enabled, Prefix: handout/, ExpirationInDays: 1 }
+          - { Id: releases, Status: Enabled, Prefix: releases/, ExpirationInDays: 90 }
+  BackupsHttps:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Backups
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement: [{ Effect: Deny, Principal: "*", Action: "s3:*", Resource: [!GetAtt Backups.Arn, !Sub "${Backups.Arn}/*"], Condition: { Bool: { "aws:SecureTransport": "false" } } }]
+  FilesHttps:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Files
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement: [{ Effect: Deny, Principal: "*", Action: "s3:*", Resource: [!GetAtt Files.Arn, !Sub "${Files.Arn}/*"], Condition: { Bool: { "aws:SecureTransport": "false" } } }]
+  # The keys without which a backup is useless, kept apart from the backups.
+  Keys:
+    Type: AWS::SecretsManager::Secret
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties: { Description: EduCRM keys and settings, SecretString: none }
+
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument: { Version: "2012-10-17", Statement: [{ Effect: Allow, Principal: { Service: ec2.amazonaws.com }, Action: "sts:AssumeRole" }] }
+      ManagedPolicyArns: [!Sub "arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore"]
+      Policies:
+        - PolicyName: educrm
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - { Effect: Allow, Action: "s3:ListBucket", Resource: !GetAtt Backups.Arn }
+              - { Effect: Allow, Action: ["s3:GetObject", "s3:PutObject"], Resource: !Sub "${Backups.Arn}/*" }
+              - { Effect: Allow, Action: "s3:GetObject", Resource: !Sub "${Files.Arn}/releases/*" }
+              - { Effect: Allow, Action: "s3:PutObject", Resource: !Sub "${Files.Arn}/handout/*" }
+              - { Effect: Allow, Action: ["secretsmanager:GetSecretValue", "secretsmanager:PutSecretValue"], Resource: !Ref Keys }
+              - { Effect: Allow, Action: "cloudwatch:PutMetricData", Resource: "*", Condition: { StringEquals: { "cloudwatch:namespace": EduCRM } } }
+  Profile: { Type: AWS::IAM::InstanceProfile, Properties: { Roles: [!Ref Role] } }
+
+  # Students, keys and Docker's data live here. Deleting the stack leaves a snapshot.
+  Data:
+    Type: AWS::EC2::Volume
+    DeletionPolicy: Snapshot
+    UpdateReplacePolicy: Snapshot
+    Properties: { AvailabilityZone: !GetAtt Subnet.AvailabilityZone, Size: !Ref DataGiB, VolumeType: gp3, Encrypted: true, Tags: [{ Key: Name, Value: !Sub "${AWS::StackName}-data" }] }
+  DataLink: { Type: AWS::EC2::VolumeAttachment, Properties: { InstanceId: !Ref Server, VolumeId: !Ref Data, Device: /dev/sdf } }
+  Server:
+    Type: AWS::EC2::Instance
+    DependsOn: [Internet, SubnetRoutes]
+    Properties:
+      ImageId: !Ref AmiId
+      InstanceType: !Ref InstanceType
+      IamInstanceProfile: !Ref Profile
+      # Containers sit one hop further away, so they cannot ask for the server's AWS rights.
+      MetadataOptions: { HttpTokens: required, HttpPutResponseHopLimit: 1, HttpEndpoint: enabled }
+      NetworkInterfaces: [{ DeviceIndex: "0", SubnetId: !Ref Subnet, GroupSet: [!Ref Firewall], AssociatePublicIpAddress: true }]
+      BlockDeviceMappings: [{ DeviceName: /dev/sda1, Ebs: { VolumeSize: 16, VolumeType: gp3, Encrypted: true } }]
+      Tags: [{ Key: Name, Value: !Ref "AWS::StackName" }]
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          # Prepares an empty server. EduCRM itself arrives later, through aws/educrm.sh.
+          set -euxo pipefail
+          export DEBIAN_FRONTEND=noninteractive
+          disk=/dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_$(echo ${Data} | tr -d -)
+          for i in $(seq 120); do [ -e "$disk" ] && break; sleep 5; done
+          # Format only a disk that has nothing on it.
+          [ -n "$(blkid -o value -s TYPE "$disk" || true)" ] || mkfs.ext4 -L educrm "$disk"
+          mkdir -p /data
+          echo "LABEL=educrm /data ext4 defaults,nofail 0 2" >> /etc/fstab
+          mount /data
+          fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+          echo "/swapfile none swap sw 0 0" >> /etc/fstab
+          # Docker keeps its data on the data disk, and does not start without it.
+          mkdir -p /data/docker /etc/docker /etc/systemd/system/docker.service.d
+          echo '{"data-root":"/data/docker"}' > /etc/docker/daemon.json
+          printf '[Unit]\nRequiresMountsFor=/data\nConditionPathIsMountPoint=/data\n' > /etc/systemd/system/docker.service.d/data.conf
+          printf 'BACKUPS=%s\nFILES=%s\nKEYS=%s\nSTACK=%s\nexport AWS_DEFAULT_REGION=%s\n' ${Backups} ${Files} ${Keys} ${AWS::StackName} ${AWS::Region} > /etc/educrm.conf
+          for i in 1 2 3 4 5; do apt-get update && apt-get install -y docker.io docker-compose-v2 curl && break; sleep 20; done
+          apt-get install -y docker-buildx || true
+          snap install aws-cli --classic
+          # Security updates restart the server at 3:30 at night in India when they need to.
+          printf 'Unattended-Upgrade::Automatic-Reboot "true";\nUnattended-Upgrade::Automatic-Reboot-Time "22:00";\n' > /etc/apt/apt.conf.d/60educrm
+          docker compose version
+          touch /etc/educrm.ready
+  Address: { Type: AWS::EC2::EIP, DependsOn: GatewayLink, Properties: { Domain: vpc } }
+  AddressLink: { Type: AWS::EC2::EIPAssociation, Properties: { AllocationId: !GetAtt Address.AllocationId, InstanceId: !Ref Server } }
+
+  Alerts: { Type: AWS::SNS::Topic, Properties: { Subscription: [{ Protocol: email, Endpoint: !Ref AlertEmail }] } }
+  ServerDown:
+    Type: AWS::CloudWatch::Alarm
+    Properties: { AlarmDescription: The EduCRM server is not healthy, Namespace: AWS/EC2, MetricName: StatusCheckFailed, Dimensions: [{ Name: InstanceId, Value: !Ref Server }], Statistic: Maximum, Period: 60, EvaluationPeriods: 5, Threshold: 1, ComparisonOperator: GreaterThanOrEqualToThreshold, AlarmActions: [!Ref Alerts] }
+  Busy:
+    Type: AWS::CloudWatch::Alarm
+    Properties: { AlarmDescription: The server has been busy for an hour, Namespace: AWS/EC2, MetricName: CPUUtilization, Dimensions: [{ Name: InstanceId, Value: !Ref Server }], Statistic: Average, Period: 3600, EvaluationPeriods: 1, Threshold: 50, ComparisonOperator: GreaterThanThreshold, AlarmActions: [!Ref Alerts] }
+  AppDown:
+    Type: AWS::CloudWatch::Alarm
+    Properties: { AlarmDescription: EduCRM has not answered its own check, Namespace: EduCRM, MetricName: Answering, Dimensions: [{ Name: Stack, Value: !Ref "AWS::StackName" }], Statistic: Minimum, Period: 900, EvaluationPeriods: 2, Threshold: 1, ComparisonOperator: LessThanThreshold, TreatMissingData: breaching, AlarmActions: [!Ref Alerts] }
+  NoBackup:
+    Type: AWS::CloudWatch::Alarm
+    Properties: { AlarmDescription: No new backup has reached S3 for 30 hours, Namespace: EduCRM, MetricName: BackupAgeHours, Dimensions: [{ Name: Stack, Value: !Ref "AWS::StackName" }], Statistic: Maximum, Period: 3600, EvaluationPeriods: 2, Threshold: 30, ComparisonOperator: GreaterThanThreshold, TreatMissingData: breaching, AlarmActions: [!Ref Alerts] }
+  DiskFull:
+    Type: AWS::CloudWatch::Alarm
+    Properties: { AlarmDescription: A disk on the server is over 80% full, Namespace: EduCRM, MetricName: DiskUsedPercent, Dimensions: [{ Name: Stack, Value: !Ref "AWS::StackName" }], Statistic: Maximum, Period: 3600, EvaluationPeriods: 1, Threshold: 80, ComparisonOperator: GreaterThanThreshold, AlarmActions: [!Ref Alerts] }
+  Budget:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget: { BudgetType: COST, TimeUnit: MONTHLY, BudgetLimit: { Amount: !Ref BudgetUsd, Unit: USD } }
+      NotificationsWithSubscribers:
+        - { Notification: { NotificationType: FORECASTED, ComparisonOperator: GREATER_THAN, Threshold: 100 }, Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref AlertEmail }] }
+        - { Notification: { NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 80 }, Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref AlertEmail }] }
+Outputs:
+  Ip: { Value: !Ref Address }
+  Server: { Value: !Ref Server }
+  Backups: { Value: !Ref Backups }
+  Files: { Value: !Ref Files }
+  Keys: { Value: !Ref Keys }

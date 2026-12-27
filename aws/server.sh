@@ -1,0 +1,98 @@
+#!/bin/bash
+# Runs on the AWS server, as root. After the first install it is also the command "educrm".
+set -euo pipefail
+LOCAL= # 1 on Lightsail: no S3, Secrets Manager or alarms. Copies there are the snapshots of the whole server.
+. "${EDUCRM_CONF:-/etc/educrm.conf}"
+D=${EDUCRM_DIR:-/data/educrm}; BIN=${EDUCRM_BIN:-/usr/local/bin/educrm}; UNITS=${EDUCRM_UNITS:-/etc/systemd/system}
+export PATH="$PATH:/snap/bin" HOME="${HOME:-/root}" # AWS runs this without a home folder
+die() { echo "$*" >&2; exit 1; }
+dc() { (cd "$D" && docker compose --progress quiet "$@"); }
+# put NAME VALUE: one line in .env
+put() { touch "$D/.env"; chmod 600 "$D/.env"; { grep -v "^$1=" "$D/.env" || true; echo "$1=$2"; } > "$D/.env.new"; chmod 600 "$D/.env.new"; mv "$D/.env.new" "$D/.env"; }
+answers() { dc exec -T app wget -qO /dev/null http://127.0.0.1:3001/p/start 2>/dev/null; }
+healthy() { local i; for i in $(seq "${WAIT:-90}"); do answers && return 0; sleep 2; done; return 1; }
+
+# The keys go to Secrets Manager only when they changed. Device files are left out: they belong on the office PCs.
+save_keys() (
+  [ -z "$LOCAL" ] || return 0
+  cd "$D"; umask 077; t=$(mktemp); trap 'rm -f "$t"' EXIT
+  sum=$(cat .env $(find secrets/owner secrets/app secrets/tls secrets/tls-ca -type f | sort) | sha256sum | cut -d' ' -f1)
+  [ "$(cat .keys-saved 2>/dev/null || true)" = "$sum" ] && return 0
+  tar czf - .env secrets/owner secrets/app secrets/tls secrets/tls-ca | base64 -w0 > "$t"
+  [ "$(stat -c %s "$t")" -lt 65000 ] || die "The keys are too large for Secrets Manager."
+  aws secretsmanager put-secret-value --secret-id "$KEYS" --secret-string "file://$t" > /dev/null
+  echo "$sum" > .keys-saved
+)
+load_keys() (
+  [ -z "$LOCAL" ] || return 0
+  cd "$D"; umask 022; v=$(aws secretsmanager get-secret-value --secret-id "$KEYS" --query SecretString --output text)
+  [ "$v" = none ] && return 0
+  echo "$v" | base64 -d | tar xzf - --no-same-owner
+  chmod 600 .env; echo "Keys brought back from Secrets Manager."
+)
+unpack() { # code only: students, keys, settings and backups stay
+  rm -rf "$D/.new"; mkdir -p "$D/.new"; tar xzf "$1" -C "$D/.new" --no-same-owner
+  [ -f "$D/.new/docker-compose.yml" ] && [ -f "$D/.new/aws/compose.yml" ] || die "That is not an EduCRM release."
+  find "$D" -mindepth 1 -maxdepth 1 ! -name secrets ! -name backups ! -name anchors ! -name '.env' ! -name '.keys-saved' ! -name .new ! -name '*.tgz' -exec rm -rf {} +
+  cp -a "$D/.new/." "$D/"; rm -rf "$D/.new"
+}
+start() { dc build -q setup && dc up -d --remove-orphans && healthy; }
+timer() {
+  cp "$D/aws/server.sh" "$BIN.new"; chmod 755 "$BIN.new"; mv "$BIN.new" "$BIN"
+  [ -z "$LOCAL" ] || return 0
+  printf '[Unit]\nDescription=EduCRM backups to S3 and health numbers\n[Service]\nType=oneshot\nExecStart=%s sync\n' "$BIN" > "$UNITS/educrm-sync.service"
+  printf '[Unit]\nDescription=EduCRM sync every 10 minutes\n[Timer]\nOnBootSec=3min\nOnUnitActiveSec=10min\n[Install]\nWantedBy=timers.target\n' > "$UNITS/educrm-sync.timer"
+  systemctl daemon-reload; systemctl enable --now educrm-sync.timer
+}
+name_ok() { [[ $1 =~ ^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*$ ]] || die "Not a domain name: $1"; }
+office_ok() { [[ $1 =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}/[0-9]{1,2}(,[0-9]{1,3}(\.[0-9]{1,3}){3}/[0-9]{1,2})*$ ]] || die "Write the office address like 203.0.113.7/32"; [[ ,$1 != *,0.0.0.0/* ]] || die "That would open the office check to everyone."; }
+
+case "${1:-}" in
+  install) # install FILE [STAFF STUDENT EMAIL OFFICE SAMPLE]
+    f=${2:?file}; mkdir -p "$D"; chmod 700 "$D"
+    if [ "$#" -ge 7 ]; then name_ok "$3"; name_ok "$4"; [ "$3" != "$4" ] || die "Staff and students need two different names."; office_ok "$6"; [[ $7 = true || $7 = false ]] || die "Sample data is true or false."; fi
+    old=; if [ -f "$D/docker-compose.yml" ] && answers; then old=1; echo "Backing up first."; dc exec -T backup node server/backup.ts now; fi
+    [ -d "$D/secrets" ] || load_keys
+    unpack "$f"
+    put COMPOSE_FILE docker-compose.yml:aws/compose.yml; put COMPOSE_PROJECT_NAME educrm
+    if [ "$#" -ge 7 ]; then put STAFF_DOMAIN "$3"; put STUDENT_DOMAIN "$4"; put ACME_EMAIL "$5"; put OFFICE_NETWORKS "$6"; put SAMPLE_DATA "$7"; put DEMO_MODE "$7"; fi
+    if start; then mv -f "$D/current.tgz" "$D/previous.tgz" 2>/dev/null || true; cp "$f" "$D/current.tgz"
+    else
+      dc logs --tail 30 app migrate >&2 || true
+      if [ -n "$old" ] && [ -f "$D/current.tgz" ]; then echo "The new version did not start. Going back to the old one."; unpack "$D/current.tgz"; start || die "The old version did not start either. Look at: docker compose logs"; die "The old version is running again. The new one was not installed."; fi
+      die "EduCRM did not start."
+    fi
+    timer; save_keys; docker image prune -f > /dev/null; docker builder prune -f --filter until=168h > /dev/null 2>&1 || true
+    echo "EduCRM is running." ;;
+  sync)
+    [ -z "$LOCAL" ] || exit 0
+    ok=0; answers && ok=1; age=999
+    if aws s3 sync "$D/backups" "s3://$BACKUPS/backups/" --exclude '*' --include 'educrm-*.backup' --size-only --only-show-errors; then
+      new=$(ls -t "$D"/backups/educrm-*.backup 2>/dev/null | head -1 || true); [ -z "$new" ] || age=$(( ($(date +%s) - $(stat -c %Y "$new")) / 3600 )); fi
+    m() { aws cloudwatch put-metric-data --namespace EduCRM --metric-name "$1" --value "$2" --dimensions "Stack=$STACK"; }
+    m Answering "$ok"; m BackupAgeHours "$age"; m DiskUsedPercent "$(df --output=pcent / "$D" | tr -dc "0-9\n" | sort -n | tail -1)"
+    [ ! -f "$D/anchors/audit-heads.log" ] || aws s3 cp "$D/anchors/audit-heads.log" "s3://$BACKUPS/anchors/audit-heads.log" --only-show-errors
+    save_keys ;;
+  office) office_ok "${2:?address}"; put OFFICE_NETWORKS "$2"; dc up -d; healthy; save_keys; echo "Staff can now sign in from $2" ;;
+  set) # asks for the value, so it is never in the command history
+    n=${2:?name}; [[ $n =~ ^(MAIL|WHATSAPP|TWILIO|RAZORPAY|META|AI|NVIDIA|TURN)_[A-Z_]+$ ]] || die "Unknown setting: $n"
+    read -rsp "Paste $n and press Enter (it stays hidden): " v; echo; v=${v//[[:space:]]/}
+    [[ $v != *[\'\"\`\$\#\\]* ]] || die "That does not look right. Nothing changed."
+    put "$n" "$v"; dc up -d; healthy; save_keys; echo "$n is saved." ;;
+  device) # device "Desk 8 PC" [hours]
+    [[ ${2:-} =~ ^[A-Za-z0-9][A-Za-z0-9\ -]{0,39}$ ]] || die "Give the device a simple name, like Desk 8 PC"; [[ ${3:-0} =~ ^[0-9]{1,4}$ ]] || die "Hours must be a number."
+    dc run --rm -T setup node setup/setup.mjs device "$2" ${3:+"$3"}; save_keys ;;
+  handout)
+    if [ -n "$LOCAL" ]; then # a file the person who used sudo can copy to the office
+      u=${SUDO_USER:-root}; o=$(getent passwd "$u" | cut -d: -f6)/educrm-devices.tar; (umask 077; cd "$D/secrets/devices" && tar cf "$o" -- *.p12); chown "$u" "$o"; echo "Ready: $o. Delete it after copying."; exit 0; fi
+    aws s3 cp "$D/secrets/devices" "s3://$FILES/handout/" --recursive --exclude '*' --include '*.p12' --only-show-errors; echo "Device files are ready to collect." ;;
+  backup) dc exec -T backup node server/backup.ts now; "$0" sync ;;
+  restore) # restore [FILE]: without a name, the newest one
+    [ -z "$LOCAL" ] || set -- restore "${2:-$(ls "$D/backups" | grep "^educrm-.*backup$" | sort | tail -1)}"
+    f=${2:-$(aws s3 ls "s3://$BACKUPS/backups/" | awk '{print $4}' | sort | tail -1)}; [[ $f =~ ^educrm-[0-9-]+\.backup$ ]] || die "No such backup."
+    [ -f "$D/backups/$f" ] || [ -z "$LOCAL" ] || die "No such backup."
+    [ -f "$D/backups/$f" ] || aws s3 cp "s3://$BACKUPS/backups/$f" "$D/backups/$f" --only-show-errors
+    dc stop app; dc exec -T backup node server/backup.ts restore "$f"; dc up -d; healthy; echo "Back to $f" ;;
+  status) dc ps --format 'table {{.Service}}\t{{.Status}}'; answers && echo "EduCRM answers." || echo "EduCRM does NOT answer."; df -h "$D" | tail -1; ls -t "$D/backups" | head -3 ;;
+  *) echo "educrm status | backup | restore [file] | device NAME [hours] | handout | office ADDRESS | set NAME" ;;
+esac

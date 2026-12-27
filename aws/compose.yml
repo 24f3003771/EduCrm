@@ -1,0 +1,25 @@
+# Added on top of docker-compose.yml on the AWS server. COMPOSE_FILE in the server's .env names both files.
+x-logs: &logs { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+services:
+  setup: { logging: *logs }
+  migrate:
+    logging: *logs
+    environment: { SAMPLE_DATA: "${SAMPLE_DATA:-false}" }
+  db: { logging: *logs }
+  app:
+    logging: *logs
+    environment:
+      DEMO_MODE: ${DEMO_MODE:-false}
+      OFFICE_NETWORKS: ${OFFICE_NETWORKS:?Set the office internet address}
+      PUBLIC_URL: https://${STUDENT_DOMAIN:?Set the student domain}
+    ports: !reset []
+  caddy:
+    logging: *logs
+    environment:
+      STAFF_DOMAIN: ${STAFF_DOMAIN:?Set the staff domain}
+      STUDENT_DOMAIN: ${STUDENT_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:?Set an email for the certificates}
+    ports: !override ["80:80", "443:443"]
+    volumes: !override ["./aws/Caddyfile:/etc/caddy/Caddyfile:ro", "./secrets/tls:/tls:ro", "caddy_data:/data"]
+  backup: { logging: *logs }
+volumes: { caddy_data: {} }
