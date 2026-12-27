@@ -36,7 +36,7 @@ test('no answer, a slow length and a refusal are all handled', async () => {
   await priya(`/api/calls/${m.id}/confirm`, { note: '' }); assert.ok((await lead(a)).events.some((e: any) => e.title === 'Called, no answer'))
   const s = (await priya(`/api/leads/${b}/call`, {})).body; await until(async () => (await state(s.id)).state === 'ended', 'slow end')
   assert.equal((await priya(`/api/calls/${s.id}/confirm`, { note: 'Spoke', talked: true, minutes: 3 })).status, 200); assert.ok((await lead(b)).events.some((e: any) => e.title === 'Call, 3 min'))
-  const r = await priya(`/api/leads/${x}/call`, {}); assert.equal(r.status, 502); assert.match(JSON.stringify(r.body), /KYC/); assert.doesNotMatch(JSON.stringify(r.body), /55509/)
+  const r = await priya(`/api/leads/${x}/call`, {}); assert.equal(r.status, 502); assert.match(JSON.stringify(r.body), /KYC/); assert.match(r.body.message, /Exotel says: .* is not whitelisted/); assert.doesNotMatch(JSON.stringify(r.body), /55509/)
 })
 test('SMS carries the DLT details and is followed to delivery', async () => {
   const id = await find('Esha Exotel'), r = await priya(`/api/leads/${id}/message`, { channel: 'sms', text: 'Hello by SMS' }); assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(r.body.simulated, false)

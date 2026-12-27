@@ -101,6 +101,10 @@ case "${1:-}" in
     s=true; [ "$1" = demo ] || s=false; put SAMPLE_DATA $s; put DEMO_MODE $s
     dc stop app; dc run --rm -T migrate node server/migrate.ts --reset < /dev/null; dc up -d; healthy || die "EduCRM did not start. Look at: docker compose logs"; save_keys
     if [ "$1" = demo ]; then echo "Sample students are in. Sign in as priya, sameer, neha or vikram @educrm.test."; else echo "The CRM is empty. Sign in as admin@educrm.test."; fi ;;
+  exotel) # which office number the Exotel account has, and why the last calls failed. Shows no key and calls nobody.
+    f=$(dirname "$0")/exotel.mjs; [ -f "$f" ] || f="$D/aws/exotel.mjs"
+    dc exec -T app node --input-type=module - < "$f" || true
+    echo "Last errors from Exotel:"; dc logs --no-log-prefix --since 24h app 2>/dev/null | grep '^Exotel [0-9]' | tail -5 || echo "None since the last start." ;;
   whatsapp) # what is filled in and what Meta sent. Shows no key.
     val() { grep "^WHATSAPP_$1=" "$D/.env" | cut -d= -f2- || true; }
     for n in PHONE_ID TOKEN APP_SECRET VERIFY_TOKEN; do v=$(val $n); echo "$n: ${#v} letters"; done
@@ -115,5 +119,5 @@ case "${1:-}" in
     [ "${n:-0}" = 0 ] || echo "Refused today: $n messages with a wrong signature. The App secret was wrong when they came."
     echo "Last from Meta:"; dc logs --no-log-prefix --since 24h app 2>/dev/null | grep '^WhatsApp from Meta' | tail -5 || echo "Nothing has arrived since the last start. Is the app published, and is messages subscribed?" ;;
   status) dc ps --format 'table {{.Service}}\t{{.Status}}'; answers && echo "EduCRM answers." || echo "EduCRM does NOT answer."; df -h "$D" | tail -1; ls -t "$D/backups" | head -3 ;;
-  *) echo "educrm status | backup | restore [file] | device NAME [hours] | handout | office ADDRESS | set NAME | whatsapp [account ID] | demo | empty" ;;
+  *) echo "educrm status | backup | restore [file] | device NAME [hours] | handout | office ADDRESS | set NAME | whatsapp [account ID] | exotel | demo | empty" ;;
 esac

@@ -1,13 +1,17 @@
 // Real calls and SMS from an Indian number through Exotel. Everything is asked for, so no public address is needed, not even for missed calls.
 // Written from Exotel's documentation at developer.exotel.com, read on 27 December 2026.
 import { env } from './config.ts'
+import { redact } from './redact.ts'
 
 export const on = !!(env.EXOTEL_SID && env.EXOTEL_KEY && env.EXOTEL_TOKEN && env.EXOTEL_NUMBER)
 /** India needs a registered sender name and entity for every SMS. */
 export const smsOn = on && !!(env.EXOTEL_SMS_SENDER && env.EXOTEL_DLT_ENTITY)
 const HOST = env.EXOTEL_API || (/^sing/i.test(env.EXOTEL_REGION ?? '') ? 'https://api.exotel.com' : 'https://api.in.exotel.com')
-const base = `${HOST}/v1/Accounts/${encodeURIComponent(env.EXOTEL_SID ?? '')}`, NUMBER = (env.EXOTEL_NUMBER ?? '').replace(/[^+\d]/g, '')
-// Exotel's own error text can contain the number, so only the kind of error is used.
+const base = `${HOST}/v1/Accounts/${encodeURIComponent(env.EXOTEL_SID ?? '')}`, digits = (env.EXOTEL_NUMBER ?? '').replace(/\D/g, '')
+/** As Exotel's own examples write it: 0 and ten digits, however it was typed in. */
+const NUMBER = digits.length === 10 || (digits.length === 12 && digits.startsWith('91')) ? `0${digits.slice(-10)}` : digits
+// Exotel's own error text helps, but it can contain a phone number or an ID, so every longer number is taken out.
+export const reason = (text: string) => { const m = (text.match(/"Message"\s*:\s*"((?:[^"\\]|\\.)*)"/) ?? text.match(/<Message>([^<]*)</))?.[1]; return m ? ` Exotel says: ${redact(m).text.replace(/[\w+-]*\d{4,}[\w-]*/g, '…').slice(0, 160)}` : '' }
 const WHY: Record<number, string> = {
   400: 'The phone service did not accept this number or a setting. Ask the office admin to check them.', 401: 'The phone service sign-in failed. Ask the office admin to check it.',
   403: 'The Exotel account may not do this yet. Its KYC may be pending, or it is a trial that reaches only approved numbers.', 404: 'The phone service did not find the account. Check the account SID and region.', 429: 'Too many requests to the phone service. Try again in a minute.',
@@ -17,7 +21,7 @@ async function ask(path: string, form?: Record<string, string>): Promise<any> {
   const r = await fetch(base + path, { method: form ? 'POST' : 'GET', signal: AbortSignal.timeout(10e3), headers: { accept: 'application/json', authorization: 'Basic ' + Buffer.from(`${env.EXOTEL_KEY}:${env.EXOTEL_TOKEN}`).toString('base64') }, ...(form ? { body: new URLSearchParams(form) } : {}) })
     .catch(() => { throw fail('The phone service could not be reached. Try again.') })
   const text = await r.text(); let b: any = null; try { b = JSON.parse(text) } catch {}
-  if (!r.ok || b?.RestException) throw fail(WHY[r.ok ? Number(b.RestException.Status) : r.status] ?? 'The phone service did not accept this.')
+  if (!r.ok || b?.RestException) { const s = r.ok ? Number(b.RestException.Status) : r.status, said = reason(text); console.error(`Exotel ${s}:${said || ' no reason given'}`); throw fail((WHY[s] ?? 'The phone service did not accept this.') + said) }
   return b ?? { sid: text.match(/<Sid>([\w-]+)<\/Sid>/)?.[1] } // some accounts answer a new call or SMS in XML
 }
 const sid = (x: any, kind: string) => String(x[kind]?.Sid ?? x.sid ?? '') || (() => { throw fail('The phone service gave no answer we can read. Check the Exotel dashboard before you try again.') })()
