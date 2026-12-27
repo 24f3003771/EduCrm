@@ -1,6 +1,6 @@
-// Stands in for Meta, Twilio and the AI service during tests: records what EduCRM would send. GET /sent, /phone and /asked list it.
+// Stands in for Meta, Twilio, Exotel and the AI service during tests: records what EduCRM would send. GET /sent, /phone and /asked list it.
 import { createServer } from 'node:http'
-const sent = [], phone = [], asked = [], links = []
+const sent = [], phone = [], asked = [], links = [], inbound = [{ Sid: 'old1', DateCreated: '2026-12-20 10:00:00', Status: 'no-answer', Direction: 'inbound', From: '09000055512' }]
 let slow = 0, busy = 0
 /** Made-up answers. Some are wrong on purpose. */
 function lie(p, text) {
@@ -44,6 +44,21 @@ createServer((q, s) => {
       if (path.startsWith('/Calls/')) return out(200, { status: over ? 'completed' : 'in-progress' })
       if (path.startsWith('/Calls.json')) return out(200, { calls: over ? [{ status: miss ? 'no-answer' : 'completed', duration: miss ? '0' : '75' }] : age > 2500 ? [{ status: miss ? 'ringing' : 'in-progress' }] : [] })
       return out(200, { status: 'active' })
+    }
+    // Exotel, after the examples in its documentation. /exotel-in adds a call that somebody made to the office number.
+    if (q.url === '/exotel-in') { inbound.unshift(JSON.parse(d)); return out(200, {}) }
+    if (q.url.startsWith('/ex/v1/Accounts/')) {
+      const no = (c, m) => out(c, { RestException: { Status: c, Message: m } }), path = q.url.slice(19)
+      if (q.headers.authorization !== 'Basic ' + Buffer.from('ex-key:ex-token').toString('base64') || !q.url.startsWith('/ex/v1/Accounts/ex1/')) return no(401, 'Authentication failed.')
+      const f = Object.fromEntries(new URLSearchParams(d)); if (/55509/.test(d)) return no(403, `${f.To} is not whitelisted`)
+      if (path.startsWith('/Sms/send') && q.method === 'POST') { const x = { Sid: 'exsms' + phone.length, ...f }; phone.push(x); s.writeHead(200, { 'content-type': 'application/xml' }); return s.end(`<?xml version="1.0"?><TwilioResponse><SMSMessage><Sid>${x.Sid}</Sid><Status>queued</Status></SMSMessage></TwilioResponse>`) }
+      if (path.startsWith('/SMS/Messages/')) return out(200, { SMSMessage: { Status: 'sent', DetailedStatusCode: 20005 } })
+      if (path.startsWith('/Calls/connect') && q.method === 'POST') { const x = { Sid: 'excall' + phone.length, at: Date.now(), ...f }; phone.push(x); return out(200, { Call: { Sid: x.Sid, Status: 'in-progress' } }) }
+      if (path.startsWith('/Calls.json')) return /DateCreated=gte%3A.+%3Blte%3A/.test(path) ? out(200, { Metadata: {}, Calls: /Direction=inbound/.test(path) ? inbound.map(({ Details, ...x }) => x) : [] }) : no(400, 'DateCreated')
+      const id = path.match(/^\/Calls\/([\w-]+)\.json\?details=true$/)?.[1], i = inbound.find(x => x.Sid === id), c = phone.find(x => x.Sid === id), age = c ? Date.now() - c.at : 0
+      if (i) return out(200, { Call: i }); if (!c) return no(404, 'Not found')
+      if (/55508/.test(c.To)) return out(200, { Call: age > 4000 ? { Status: 'no-answer', Details: { ConversationDuration: 0, Leg1Status: 'completed', Leg2Status: 'no-answer' } } : { Status: 'in-progress' } })
+      return out(200, { Call: age < 4000 ? { Status: 'in-progress', Details: null } : age < 14000 && !/55507/.test(c.To) || age < 60000 && /55507/.test(c.To) ? { Status: 'completed', Duration: null, Details: null } : { Status: 'completed', Duration: '90', Details: { ConversationDuration: 75, Leg1Status: 'completed', Leg2Status: 'completed' } } })
     }
     if (q.url.startsWith('/rzp/payment_links')) {
       // /pay-now is the test pressing Pay on Razorpay's page. The rest follows Razorpay's payment link API.

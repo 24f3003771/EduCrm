@@ -104,6 +104,7 @@ SSH window mein:
 | Office ka internet badal gaya | `sudo educrm office NAYA-NUMBER/32` |
 | Naya PC | `sudo educrm device "Desk 8 PC"`, phir `handout`, phir CRM mein **Allow** |
 | Gmail ya WhatsApp ki key | `sudo educrm set MAIL_PASSWORD` |
+| Exotel se calling | `sudo educrm set EXOTEL_SID`, phir `EXOTEL_KEY`, `EXOTEL_TOKEN` aur `EXOTEL_NUMBER` ke liye bhi wahi. Steps [CONNECT.md](CONNECT.md) ke hisse 4 mein |
 | Naya version | `cd ~/EduCrm`, `git pull`, phir `sudo bash aws/lightsail.sh` |
 
 Office ka address badle toh Lightsail firewall mein SSH wala rule bhi badlo.
@@ -116,7 +117,7 @@ Lightsail mein **Snapshots** se naya server banao aur static IP us par laga do. 
 
 ## Seemayein
 
-- Asli Lightsail par abhi nahi chala hai. `npm run test:lightsail` ise ek nakli server par install karta hai. Ubuntu mein Docker lagane wala hissa us test mein nahi aata.
+- Asli Lightsail par 27 December 2026 se chal raha hai. `npm run test:lightsail` ise ek nakli server par install karta hai. Ubuntu mein Docker lagane wala hissa us test mein nahi aata.
 - Snapshot mein backup aur uski key saath hote hain. AWS account ka password aur MFA isliye bahut zaroori hai.
 - CRM band hone ka email nahi aata. Lightsail ke **Metrics** tab mein server ke liye alarm laga sakte ho.
 - 50 logon ka load is server par test nahi hua hai.

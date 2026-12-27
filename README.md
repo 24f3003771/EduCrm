@@ -159,8 +159,8 @@ The manager sets seats on **Admissions**, adds agents under **Agents**, and writ
 | Video | Real, browser to browser. A strict firewall may need a TURN server |
 | Email | Real sending and receiving once a mailbox is set. Simulated until then in demo mode |
 | WhatsApp | Real sending, receiving and delivery status once a Meta account is set. Simulated until then |
-| SMS | Real once a Twilio account is set. Simulated until then in demo mode |
-| Calls | Real. With Twilio, EduCRM rings both phones. Without it, staff dial and save the result |
+| SMS | Real once an Exotel account with DLT registration, or a Twilio account, is set. Simulated until then in demo mode |
+| Calls | Real. With Exotel or Twilio, EduCRM rings both phones. Without it, staff dial and save the result |
 | Messages on the student's page | Real |
 | Documents | Real. Students send photos from a private link, and they are stored encrypted |
 | Chat assistant | Real. It answers fees, length and who can apply from the fee sheet, and leaves everything else to a person. With an AI key it understands any language. Without one it follows rules |

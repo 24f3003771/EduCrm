@@ -10,7 +10,7 @@ import { redact } from './redact.ts'
 import { bad, mayContact, mine, num, on, WORK } from './staff.ts'
 import { byKey, limit } from './public.ts'
 import { sealBytes, unsealBytes } from './vault.ts'
-import * as twilio from './twilio.ts'
+import * as phone from './phone.ts'
 
 export const KINDS = ['Marksheet', 'Photo ID', 'Entrance score card', 'Passport photo', 'Transfer certificate']
 const MAX = 6 * 1024 * 1024
@@ -85,9 +85,9 @@ export async function remind() {
 }
 /** Asks the phone service what happened to recent SMS. */
 export async function followSms() {
-  if (!twilio.on) return
+  if (!phone.smsOn) return
   for (const e of await all(sys, `select provider_id from events where channel='sms' and direction='out' and not simulated and provider_id is not null and coalesce(delivery,'sent')='sent' and at > now()-interval '30 minutes' order by id desc limit 30`)) {
-    const s = await twilio.smsState(e.provider_id).catch(() => null)
+    const s = await phone.smsState(e.provider_id).catch(() => null)
     if (s?.status) await receipt({ providerId: e.provider_id, status: s.status, why: s.status === 'failed' ? s.why : undefined }, 'sms')
   }
 }

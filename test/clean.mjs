@@ -1,8 +1,8 @@
 // Security tests, the browser demo and the AI tests on a separate copy, so your own data is not touched.
 // node test/clean.mjs          both
-// node test/clean.mjs demo     one of them: live, demo, ai, admission, alone, uni or nvidia. Different ones can run at the same time
+// node test/clean.mjs demo     one of them: live, demo, ai, admission, alone, uni, nvidia or exotel. Different ones can run at the same time
 import { execFileSync, spawnSync } from 'node:child_process'
-const want = process.argv[2], slot = Math.max(0, ['live', 'demo', 'ai', 'admission', 'alone', 'uni', 'nvidia', 'show'].indexOf(want)) * 10, P = n => String(n + slot)
+const want = process.argv[2], slot = Math.max(0, ['live', 'demo', 'ai', 'admission', 'alone', 'uni', 'nvidia', 'show', 'exotel'].indexOf(want)) * 10, P = n => String(n + slot)
 Object.assign(process.env, { CHECK_STAFF: P(28443), CHECK_PUBLIC: P(28444), CHECK_SMTP: P(22525), CHECK_META: P(29090), CHECK_NAME: `educrm-check${slot || ''}` })
 const dc = (...a) => execFileSync('docker', ['compose', '-p', process.env.CHECK_NAME, '--project-directory', '.', '-f', 'docker-compose.yml', '-f', 'test/clean.compose.yml', ...a], { stdio: 'pipe' })
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0'; process.removeAllListeners('warning')
@@ -15,6 +15,7 @@ const { NODE_TLS_REJECT_UNAUTHORIZED: _, ...env } = process.env
 const run = (...a) => { if (spawnSync(process.execPath, a, { stdio: 'inherit', env: { ...env, PORTS: `${P(28443)},${P(28444)},${P(22525)}` } }).status) process.exitCode = 1 }
 try {
   if (want === 'ai') process.env.CHECK_AI = 'test-ai-key'
+  if (want === 'exotel') process.env.CHECK_EXOTEL = 'ex1'
   if (want === 'nvidia') process.env.CHECK_NVIDIA = 'test-nv-key'
   if (want === 'alone') Object.assign(process.env, { CHECK_DEMO: 'false', SAMPLE_DATA: 'false' }) // nothing connected, nothing simulated, no sample students
   // Copies started at the same moment can meet while they write the shared certificates, so try once more.
@@ -26,6 +27,7 @@ try {
   else if (want === 'admission') { run('test/admission-demo.ts'); run('--test', '--test-reporter=spec', 'test/admission.test.ts') }
   else if (want === 'alone') { run('--test', '--test-reporter=spec', 'test/alone.test.ts'); run('test/alone-demo.ts') }
   else if (want === 'uni') { run('--test', '--test-reporter=spec', 'test/university.test.ts'); run('test/university-demo.ts') }
+  else if (want === 'exotel') run('--test', '--test-reporter=spec', 'test/exotel.test.ts')
   else if (want === 'nvidia') run('--test', '--test-reporter=spec', 'test/nvidia.test.ts')
   else if (want === 'show') run('test/show.ts')
   else if (want !== 'demo') run('--test', 'test/live.test.ts')

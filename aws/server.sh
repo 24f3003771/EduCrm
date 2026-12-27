@@ -75,7 +75,7 @@ case "${1:-}" in
     save_keys ;;
   office) office_ok "${2:?address}"; put OFFICE_NETWORKS "$2"; dc up -d; healthy; save_keys; echo "Staff can now sign in from $2" ;;
   set) # asks for the value, so it is never in the command history
-    n=${2:?name}; [[ $n =~ ^(MAIL|WHATSAPP|TWILIO|RAZORPAY|META|AI|NVIDIA|TURN)_[A-Z_]+$ ]] || die "Unknown setting: $n"
+    n=${2:?name}; [[ $n =~ ^(MAIL|WHATSAPP|EXOTEL|TWILIO|RAZORPAY|META|AI|NVIDIA|TURN)_[A-Z_]+$ ]] || die "Unknown setting: $n"
     read -rsp "Paste $n and press Enter (it stays hidden): " v; echo; v=${v//[[:space:]]/}
     [[ $v != *[\'\"\`\$\#\\]* ]] || die "That does not look right. Nothing changed."
     put "$n" "$v"; dc up -d; healthy; save_keys; echo "$n is saved." ;;

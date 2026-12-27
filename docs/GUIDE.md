@@ -196,7 +196,8 @@ Inke bina bhi CRM chalta hai. Jo chahiye bas wahi jodo. Har account **aapko khud
 |---|---|---|
 | Email | Nayi Gmail + app password | Juda hua hai. Student ka reply aana asli mail se abhi check nahi hua |
 | WhatsApp | Meta developer | Code tayyar, account baaki |
-| SMS aur ek click se call | Twilio, paid | Code tayyar, account baaki |
+| Ek click se call, missed call | Exotel (Indian number) ya Twilio, paid | Code tayyar, account baaki |
+| SMS | Exotel + DLT registration, ya Twilio | Code tayyar, account baaki |
 | Facebook aur Instagram ads | Facebook Page + Meta app | Code tayyar, account baaki |
 | AI | NVIDIA free ya Claude | NVIDIA juda hai, sirf sample students ke liye |
 

@@ -39,6 +39,7 @@ services:
       META_PAGE_ID: "777"
       META_APP_SECRET: test-app-secret
       META_VERIFY_TOKEN: ads-verify
+      EXOTEL_SID: ""
       TWILIO_API: http://meta:9090/tw
       TWILIO_SID: AC1
       TWILIO_TOKEN: tw-token

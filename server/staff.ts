@@ -173,7 +173,7 @@ export async function staffRoutes(app: FastifyInstance) {
   const myCall = (r: FastifyRequest) => asUser(r.user, q => one(q, 'select * from calls where id=$1 and user_id=$2', [uuid((r.params as any).id), r.user.id])).then(c => c ?? bad('That call was not found.', 404))
   app.get('/api/calls/:id', on(WORK), async r => {
     const c = await myCall(r)
-    return { state: callState(c), real: !!c.provider_id, seconds: c.seconds, leadId: c.lead_id, confirmed: !!c.confirmed_at }
+    return { state: callState(c), real: !!c.provider_id, ask: c.seconds === null, seconds: c.seconds, leadId: c.lead_id, confirmed: !!c.confirmed_at }
   })
   app.post('/api/calls/:id/cancel', on(WORK), async r => {
     const c = await myCall(r); if (!await one(sys, 'delete from calls where id=$1 and provider_id is null and confirmed_at is null returning id', [c.id])) bad('This call is already saved.', 409)
@@ -184,11 +184,11 @@ export async function staffRoutes(app: FastifyInstance) {
     if (!c.ended_at) bad('The call is still going.', 409)
     const note = typeof b.note === 'string' ? b.note.slice(0, 2000) : '', due = b.followup ? new Date(b.followup) : null
     if (due && (Number.isNaN(+due) || +due < Date.now() - 60e3)) bad('Choose a follow-up time in the future.')
-    const stage = STAGES.indexOf(b.stage), hand = !c.provider_id, minutes = Number(b.minutes ?? 0)
+    const stage = STAGES.indexOf(b.stage), hand = c.seconds === null, minutes = Number(b.minutes ?? 0)
     if (hand && (typeof b.talked !== 'boolean' || !Number.isInteger(minutes) || minutes < 0 || minutes > 300)) bad('Choose what happened on the call.')
     const seconds = hand ? (b.talked ? Math.max(1, minutes) * 60 : 0) : c.seconds
     await asSystem(async q => {
-      const done = await one(q, 'update calls set confirmed_at=now() where id=$1 and confirmed_at is null returning id', [c.id]); if (!done) bad('This note is already saved.', 409)
+      const done = await one(q, 'update calls set confirmed_at=now() where id=$1 and confirmed_at is null and (seconds is null)=$2 returning id', [c.id, hand]); if (!done) bad('This call has just changed. Look at it and save again.', 409)
       await addEvent(q, { lead: l.id, channel: 'call', direction: 'out', title: seconds ? `Call, ${Math.floor(seconds / 60)} min${hand ? '' : ` ${seconds % 60} sec`}` : 'Called, no answer', body: note, actor: r.user.id })
       if (hand) { await q.query('update calls set seconds=$2 where id=$1', [c.id, seconds]); await q.query(seconds ? `update leads set first_reply_at=coalesce(first_reply_at,now()), reply_due_at=null, last_contact='Call', last_contact_at=now(), unanswered_since=null, unanswered_topic=null where id=$1` : `update leads set last_contact='Call, no answer', last_contact_at=now(), reply_due_at=null where id=$1`, [l.id]) }
       if (stage > STAGES.indexOf(l.stage)) await moveStage(q, l.id, b.stage)

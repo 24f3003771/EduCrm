@@ -9,7 +9,7 @@ import { audit, one, sys } from './db.ts'
 import { changed } from './bus.ts'
 import { Refused } from './gate.ts'
 import { jobs } from './gateway.ts'
-import { followCalls } from './calls.ts'
+import { followCalls, followMissed } from './calls.ts'
 import { followSms, remind } from './documents.ts'
 import { readMail, watchMailbox } from './mail.ts'
 import { checkProviders } from './providers.ts'
@@ -70,7 +70,7 @@ async function anchor() {
 /** Skips a turn while the last one is still running. */
 const once = (fn: () => Promise<void>) => { let busy = false; return async () => { if (busy) return; busy = true; try { await fn() } finally { busy = false } } }
 const every = (ms: number, fn: () => Promise<void>) => { const run = () => fn().catch(e => console.error(fn.name, e.message)); void run(); setInterval(run, ms) }
-void checkAi(); every(5e3, syncDevices); every(10e3, jobs); every(4e3, once(followCalls)); every(10e3, once(followSms)); every(3600e3, remind); every(5 * 60e3, once(remindVisits)); every(60e3, once(async () => { await runAuto() })); every(60e3, once(pay.followPayments)); every(60e3, ads.fetchAds); every(10 * 60e3, pay.check); every(10 * 60e3, ads.check); every(60e3, anchor); every(10 * 60e3, checkProviders)
+void checkAi(); every(5e3, syncDevices); every(10e3, jobs); every(4e3, once(followCalls)); every(10e3, once(followSms)); every(20e3, once(followMissed)); every(3600e3, remind); every(5 * 60e3, once(remindVisits)); every(60e3, once(async () => { await runAuto() })); every(60e3, once(pay.followPayments)); every(60e3, ads.fetchAds); every(10 * 60e3, pay.check); every(10 * 60e3, ads.check); every(60e3, anchor); every(10 * 60e3, checkProviders)
 watchMailbox()
 await audit({ name: 'System', device: 'Server' }, 'EduCRM started', 'Done')
 console.log('EduCRM is ready.')

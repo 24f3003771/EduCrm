@@ -2,7 +2,7 @@
 name: educrm-check
 services:
   app:
-    environment: { DEMO_MODE: "${CHECK_DEMO:-true}", PUBLIC_URL: "https://localhost:${CHECK_PUBLIC:-28444}", MAIL_USER: "", MAIL_PASSWORD: "", WHATSAPP_TOKEN: "", WHATSAPP_PHONE_ID: "", WHATSAPP_APP_SECRET: "", TWILIO_SID: "", RAZORPAY_KEY_ID: "", RAZORPAY_KEY_SECRET: "", META_PAGE_TOKEN: "", META_PAGE_ID: "", META_APP_SECRET: "", AI_API_KEY: "${CHECK_AI:-}", AI_API: "http://meta:9090/ai", AI_MODEL: "", AI_DAILY_LIMIT: "60", NVIDIA_API_KEY: "${CHECK_NVIDIA:-}", NVIDIA_API: "http://meta:9090/nv/v1", NVIDIA_MODEL: "" }
+    environment: { DEMO_MODE: "${CHECK_DEMO:-true}", PUBLIC_URL: "https://localhost:${CHECK_PUBLIC:-28444}", MAIL_USER: "", MAIL_PASSWORD: "", WHATSAPP_TOKEN: "", WHATSAPP_PHONE_ID: "", WHATSAPP_APP_SECRET: "", TWILIO_SID: "", EXOTEL_API: "http://meta:9090/ex", EXOTEL_SID: "${CHECK_EXOTEL:-}", EXOTEL_KEY: "ex-key", EXOTEL_TOKEN: "ex-token", EXOTEL_NUMBER: "08000000001", EXOTEL_REGION: "", EXOTEL_SMS_SENDER: "TESTED", EXOTEL_DLT_ENTITY: "110011", EXOTEL_DLT_TEMPLATE: "220022", RAZORPAY_KEY_ID: "", RAZORPAY_KEY_SECRET: "", META_PAGE_TOKEN: "", META_PAGE_ID: "", META_APP_SECRET: "", AI_API_KEY: "${CHECK_AI:-}", AI_API: "http://meta:9090/ai", AI_MODEL: "", AI_DAILY_LIMIT: "60", NVIDIA_API_KEY: "${CHECK_NVIDIA:-}", NVIDIA_API: "http://meta:9090/nv/v1", NVIDIA_MODEL: "" }
     volumes: !override ["./secrets/app:/run/app:ro", "anchors:/anchors"]
     ports: !override ["127.0.0.1:${CHECK_SMTP:-22525}:2525"]
   meta: { image: educrm-app, command: [node, /t/fake-meta.mjs], volumes: ["./test:/t:ro"], ports: ["127.0.0.1:${CHECK_META:-29090}:9090"] }

@@ -2,7 +2,7 @@
 
 **All of this is optional.** EduCRM works without it, and the README says how. Connect only what you want.
 
-Do email first. It takes a few minutes. WhatsApp needs a Meta developer account. Calls and SMS need a Twilio account.
+Do email first. It takes a few minutes. WhatsApp needs a Meta developer account. Calls and SMS need an Exotel or Twilio account.
 
 All settings go in the `.env` file in the project folder. After every change to it, run:
 
@@ -75,6 +75,25 @@ The first blank is the student's first name. The second is the counsellor's mess
 
 ## 4. Calls and SMS
 
+Choose one phone service. **Exotel** gives an Indian office number. Twilio calls India from a foreign number. If both are filled in, Exotel makes the calls.
+
+### Exotel
+
+1. Make an account at <https://my.exotel.com>, finish its KYC and get an **ExoPhone**. That is the number students see. Ask Exotel these before you pay: may an ExoPhone call your students' numbers, what one call costs when both people are rung, and is **recording off** for the account.
+2. In the Exotel dashboard, open the API settings and copy the **account SID**, **API key** and **API token**. Note the region: Mumbai or Singapore.
+3. Fill in `EXOTEL_SID`, `EXOTEL_KEY`, `EXOTEL_TOKEN` and `EXOTEL_NUMBER` in `.env`. For Singapore, also set `EXOTEL_REGION=singapore`. Then run `docker compose up -d`.
+4. Sign in as Vikram and open **Office settings > Channels**. Click to call must say **Connected**. Then open **People** and set the **Call phone** of each counsellor.
+
+**Try it:** press **Call** on a new inquiry made with your own number. The counsellor's phone rings first, then the student's. EduCRM asks Exotel not to record. The length arrives up to two minutes after the call. A counsellor who does not want to wait types it.
+
+**Missed calls** to the ExoPhone reach the CRM by themselves, about 20 seconds to 3 minutes after the call. No public address is needed. In Exotel, give the number a call flow, for example a greeting and then your counsellors' phones. Calls that a person answered are not listed as missed.
+
+**SMS** also needs DLT registration, which India requires. Fill in `EXOTEL_SMS_SENDER` (the approved sender name) and `EXOTEL_DLT_ENTITY`. The text must match an approved template, so free text from a counsellor can be refused. `EXOTEL_DLT_TEMPLATE` is one template ID used for every SMS. Leave it empty to let Exotel find the template. SMS replies to Exotel do not come into EduCRM. If you do not use DLT, leave these empty and use WhatsApp and email.
+
+This was built from Exotel's documentation on 27 December 2026 and tested on a stand-in, not yet on a real Exotel account.
+
+### Twilio
+
 1. Make an account at <https://www.twilio.com>, **upgrade it to a paid one** and buy a number that can make calls and send SMS. The free trial is not enough: it does not join two phones or send your own SMS text.
 2. In **Voice > Geographic permissions** and **Messaging > Geo permissions**, allow **India**.
 3. Fill in `TWILIO_SID`, `TWILIO_TOKEN` and `TWILIO_NUMBER` in `.env`, then run `docker compose up -d`.
@@ -91,7 +110,7 @@ Calling and sending need no public address. To receive SMS and missed calls, set
 
 Twilio's limits, checked on 27 December 2026:
 
-- Calls to India go out from a foreign number. For an Indian office number, use an Indian provider. EduCRM would need a new adapter for it.
+- Calls to India go out from a foreign number. For an Indian office number, use Exotel.
 - SMS to India with a registered sender name needs DLT registration.
 
 ## 5. Video between different networks

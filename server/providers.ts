@@ -5,7 +5,7 @@ import nodemailer from 'nodemailer'
 import { DEMO, PUBLIC_URL, env, secret } from './config.ts'
 import { letter } from './letter.ts'
 import { settings } from './settings.ts'
-import * as twilio from './twilio.ts'
+import * as phone from './phone.ts'
 import { keyedHash, safeEqual, type Kind } from './vault.ts'
 
 export type Channel = 'call' | 'whatsapp' | 'sms' | 'email' | 'webchat' | 'video' | 'walkin' | 'website'
@@ -14,7 +14,7 @@ export type Sent = { providerId: string; simulated: boolean }
 
 export const live = {
   whatsapp: !!(env.WHATSAPP_TOKEN && env.WHATSAPP_PHONE_ID && env.WHATSAPP_APP_SECRET),
-  email: !!(env.MAIL_USER && env.MAIL_PASSWORD), call: twilio.on, sms: twilio.on,
+  email: !!(env.MAIL_USER && env.MAIL_PASSWORD), call: phone.callOn, sms: phone.smsOn,
 }
 /** What can be sent now. Outside demo mode nothing is ever pretended to be sent. */
 export const canSend = { whatsapp: DEMO || live.whatsapp, sms: DEMO || live.sms, email: DEMO || live.email, webchat: true }
@@ -35,7 +35,7 @@ const META_ERRORS: Record<number, string> = {
 const metaError = (code: unknown) => META_ERRORS[Number(code)] ?? `WhatsApp did not accept the message${code ? ` (code ${Number(code)})` : ''}.`
 
 export async function checkProviders() {
-  if (twilio.on) await twilio.check().then(() => { health.phone = 'Connected' }, e => { health.phone = e.message })
+  if (phone.callOn || phone.smsOn) await phone.check().then(() => { health.phone = 'Connected' }, e => { health.phone = e.message })
   if (mailer) await mailer.verify().then(() => { health.emailOut = 'Connected' }, (e: any) => { health.emailOut = e.code === 'EAUTH' ? 'Sign-in failed. Check the address and app password' : 'Cannot reach the mail server' })
   if (live.whatsapp) await fetch(`${META}?fields=id`, { headers: { authorization: `Bearer ${env.WHATSAPP_TOKEN}` }, signal: AbortSignal.timeout(10e3) })
     .then(async r => { health.whatsapp = r.ok ? 'Connected' : metaError(((await r.json().catch(() => null)) as any)?.error?.code) }, () => { health.whatsapp = 'Cannot reach Meta' })
@@ -74,7 +74,7 @@ export async function deliver(channel: 'whatsapp' | 'sms' | 'email', to: string,
     return { providerId: r.messageId, simulated: false }
   }
   if (sample || !live.sms) return simulate('phone', to, channel, text)
-  return { providerId: await twilio.sms(to, text), simulated: false }
+  return { providerId: await phone.sms(to, text), simulated: false }
 }
 
 const hmac = (key: string, body: string) => 'sha256=' + createHmac('sha256', key).update(body).digest('hex')
